@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.DS_Store
+logs/
+*.nii
+*.nii.gz
+*.pt
+*.npz
+processed/
+dicom/
+raw/
+runs*/
+training/df_both_v2.csv

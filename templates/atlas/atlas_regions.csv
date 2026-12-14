@@ -1,0 +1,111 @@
+label,region,type,n_vox
+1,Left Frontal Pole,cortical,55176
+2,Right Frontal Pole,cortical,62406
+3,Left Insular Cortex,cortical,10648
+4,Right Insular Cortex,cortical,10801
+5,Left Superior Frontal Gyrus,cortical,23244
+6,Right Superior Frontal Gyrus,cortical,21035
+7,Left Middle Frontal Gyrus,cortical,23392
+8,Right Middle Frontal Gyrus,cortical,21896
+9,"Left Inferior Frontal Gyrus, pars triangularis",cortical,5197
+10,"Right Inferior Frontal Gyrus, pars triangularis",cortical,4306
+11,"Left Inferior Frontal Gyrus, pars opercularis",cortical,6170
+12,"Right Inferior Frontal Gyrus, pars opercularis",cortical,5502
+13,Left Precentral Gyrus,cortical,35429
+14,Right Precentral Gyrus,cortical,33938
+15,Left Temporal Pole,cortical,18586
+16,Right Temporal Pole,cortical,17803
+17,"Left Superior Temporal Gyrus, anterior division",cortical,2234
+18,"Right Superior Temporal Gyrus, anterior division",cortical,2241
+19,"Left Superior Temporal Gyrus, posterior division",cortical,3227
+20,"Right Superior Temporal Gyrus, posterior division",cortical,3261
+21,"Left Middle Temporal Gyrus, anterior division",cortical,3615
+22,"Right Middle Temporal Gyrus, anterior division",cortical,3315
+23,"Left Middle Temporal Gyrus, posterior division",cortical,10942
+24,"Right Middle Temporal Gyrus, posterior division",cortical,10901
+25,"Left Middle Temporal Gyrus, temporooccipital part",cortical,6814
+26,"Right Middle Temporal Gyrus, temporooccipital part",cortical,9227
+27,"Left Inferior Temporal Gyrus, anterior division",cortical,2711
+28,"Right Inferior Temporal Gyrus, anterior division",cortical,2674
+29,"Left Inferior Temporal Gyrus, posterior division",cortical,8121
+30,"Right Inferior Temporal Gyrus, posterior division",cortical,7624
+31,"Left Inferior Temporal Gyrus, temporooccipital part",cortical,5670
+32,"Right Inferior Temporal Gyrus, temporooccipital part",cortical,6303
+33,Left Postcentral Gyrus,cortical,29264
+34,Right Postcentral Gyrus,cortical,25775
+35,Left Superior Parietal Lobule,cortical,11650
+36,Right Superior Parietal Lobule,cortical,11796
+37,"Left Supramarginal Gyrus, anterior division",cortical,7526
+38,"Right Supramarginal Gyrus, anterior division",cortical,6304
+39,"Left Supramarginal Gyrus, posterior division",cortical,8721
+40,"Right Supramarginal Gyrus, posterior division",cortical,9999
+41,Left Angular Gyrus,cortical,7838
+42,Right Angular Gyrus,cortical,11698
+43,"Left Lateral Occipital Cortex, superior division",cortical,39553
+44,"Right Lateral Occipital Cortex, superior division",cortical,38405
+45,"Left Lateral Occipital Cortex, inferior division",cortical,16427
+46,"Right Lateral Occipital Cortex, inferior division",cortical,16410
+47,Left Intracalcarine Cortex,cortical,5246
+48,Right Intracalcarine Cortex,cortical,5910
+49,Left Frontal Medial Cortex,cortical,3641
+50,Right Frontal Medial Cortex,cortical,4045
+51,Left Juxtapositional Lobule Cortex (formerly Supplementary Motor Cortex),cortical,5899
+52,Right Juxtapositional Lobule Cortex (formerly Supplementary Motor Cortex),cortical,5798
+53,Left Subcallosal Cortex,cortical,4434
+54,Right Subcallosal Cortex,cortical,4423
+55,Left Paracingulate Gyrus,cortical,11677
+56,Right Paracingulate Gyrus,cortical,11322
+57,"Left Cingulate Gyrus, anterior division",cortical,10022
+58,"Right Cingulate Gyrus, anterior division",cortical,10649
+59,"Left Cingulate Gyrus, posterior division",cortical,9303
+60,"Right Cingulate Gyrus, posterior division",cortical,9745
+61,Left Precuneous Cortex,cortical,21717
+62,Right Precuneous Cortex,cortical,22614
+63,Left Cuneal Cortex,cortical,4805
+64,Right Cuneal Cortex,cortical,4997
+65,Left Frontal Orbital Cortex,cortical,13533
+66,Right Frontal Orbital Cortex,cortical,11619
+67,"Left Parahippocampal Gyrus, anterior division",cortical,4530
+68,"Right Parahippocampal Gyrus, anterior division",cortical,5111
+69,"Left Parahippocampal Gyrus, posterior division",cortical,3096
+70,"Right Parahippocampal Gyrus, posterior division",cortical,2602
+71,Left Lingual Gyrus,cortical,12743
+72,Right Lingual Gyrus,cortical,13614
+73,"Left Temporal Fusiform Cortex, anterior division",cortical,2541
+74,"Right Temporal Fusiform Cortex, anterior division",cortical,2299
+75,"Left Temporal Fusiform Cortex, posterior division",cortical,6961
+76,"Right Temporal Fusiform Cortex, posterior division",cortical,5719
+77,Left Temporal Occipital Fusiform Cortex,cortical,5156
+78,Right Temporal Occipital Fusiform Cortex,cortical,6603
+79,Left Occipital Fusiform Gyrus,cortical,7401
+80,Right Occipital Fusiform Gyrus,cortical,7137
+81,Left Frontal Opercular Cortex,cortical,2819
+82,Right Frontal Opercular Cortex,cortical,2494
+83,Left Central Opercular Cortex,cortical,7808
+84,Right Central Opercular Cortex,cortical,7145
+85,Left Parietal Opercular Cortex,cortical,4449
+86,Right Parietal Opercular Cortex,cortical,4290
+87,Left Planum Polare,cortical,2873
+88,Right Planum Polare,cortical,2998
+89,Left Heschl's Gyrus (includes H1 and H2),cortical,2507
+90,Right Heschl's Gyrus (includes H1 and H2),cortical,2223
+91,Left Planum Temporale,cortical,4494
+92,Right Planum Temporale,cortical,3538
+93,Left Supracalcarine Cortex,cortical,979
+94,Right Supracalcarine Cortex,cortical,933
+95,Left Occipital Pole,cortical,20385
+96,Right Occipital Pole,cortical,19103
+97,Left Thalamus,subcortical,10385
+98,Left Caudate,subcortical,3949
+99,Left Putamen,subcortical,6397
+100,Left Pallidum,subcortical,2133
+101,Left Hippocampus,subcortical,5451
+102,Left Amygdala,subcortical,2391
+103,Left Accumbens,subcortical,756
+104,Right Thalamus,subcortical,10211
+105,Right Caudate,subcortical,4127
+106,Right Putamen,subcortical,6397
+107,Right Pallidum,subcortical,2118
+108,Right Hippocampus,subcortical,5563
+109,Right Amygdala,subcortical,2697
+110,Right Accumbens,subcortical,666
