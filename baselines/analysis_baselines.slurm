@@ -5,5 +5,5 @@
 #SBATCH --mem=16G
 #SBATCH --time=03:00:00
 #SBATCH --output=logs/%x_%j.out
-# activate your Python environment (see requirements.txt); conda activate venv
+# activate your Python environment (see requirements.txt)
 python -u ${DATA_ROOT}/baselines/analysis_baselines.py

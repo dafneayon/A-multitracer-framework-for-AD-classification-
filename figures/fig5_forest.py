@@ -1,8 +1,8 @@
 """
-Fig. 5 — Diferencias de AUROC con IC 95 % (bootstrap de sujetos, 2000 réplicas) por trazador.
-(a) No inferioridad pre-registrada: cada modelo conjunto − especialista (margen −0.05, línea discontinua).
-(b) Ablación del indicador de trazador: cada modelo con indicador − pooled.
-(c) Pooled − baselines sin deep learning (SUVR global y regresión logística regional).
+Fig. 5 — AUROC differences with 95% CI (participant bootstrap, 2000 replicates) per tracer.
+(a) Pre-registered non-inferiority: each joint model − single-tracer model (margin −0.05, dashed line).
+(b) Ablation of the tracer indicator: each model with indicator − pooled.
+(c) Pooled − non-deep-learning baselines (global SUVR and regional logistic regression).
 """
 import os
 

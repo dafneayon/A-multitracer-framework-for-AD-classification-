@@ -1,4 +1,4 @@
-"""Lee todos los XML de IDA en raw/ y extrae datos demográficos y clínicos por imagen (imageUID)."""
+"""Reads all IDA XML files in raw/ and extracts demographic and clinical data per image (imageUID)."""
 import glob, re, pandas as pd
 pat = {k: re.compile(v) for k, v in dict(
     subject=r"<subjectIdentifier>([^<]+)", group=r"<researchGroup>([^<]+)", sex=r"<subjectSex>([^<]+)",
@@ -11,7 +11,7 @@ for f in glob.glob("raw/**/*.xml", recursive=True):
     s = open(f, errors="ignore").read()
     r = {k: (p.search(s).group(1).strip() if p.search(s) else None) for k, p in pat.items()}
     r["file"] = f
-    # el XML puede listar la imagen procesada además de la cruda: tomar el I<ID> del nombre del archivo
+    # the XML may list the processed image in addition to the raw one: take the I<ID> from the file name
     m = re.search(r"_I(\d+)\.xml$", f)
     r["image_id"] = "I" + m.group(1) if m else ("I" + r["image_uid"] if r["image_uid"] else None)
     rows.append(r)

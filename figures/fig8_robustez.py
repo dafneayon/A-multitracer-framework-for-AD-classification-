@@ -1,9 +1,9 @@
 """
-Fig. 8 — Robustez. (a, b) Curva de aprendizaje (R1-4b): AUROC fuera de muestra (5 folds de la repetición 0) al
-entrenar con 10–100 % de los participantes de un trazador; pooled conserva el otro trazador completo; los especialistas
-se entrenan con el mismo número de pasos de optimización. (c, d) Fabricante no visto (R1-7b, R2-1): AUROC en todos
-los scans del fabricante excluido del entrenamiento (media de 3 semillas), y como referencia el AUROC de esos scans
-dentro de la validación cruzada principal. Debajo, Δ (pooled − especialista) con IC 95 % por bootstrap de sujetos.
+Fig. 8 — Robustness. (a, b) Learning curve (R1-4b): out-of-sample AUROC (5 folds of repetition 0) when training
+with 10–100% of the participants of one tracer; the pooled model keeps the other tracer complete; the single-tracer
+models are trained with the same number of optimization steps. (c, d) Unseen manufacturer (R1-7b, R2-1): AUROC on all
+scans of the manufacturer excluded from training (mean of 3 seeds) and, as a reference, the AUROC of those scans within
+the main cross-validation. Below, Δ (pooled − single-tracer) with 95% CI from the participant bootstrap.
 """
 import os
 

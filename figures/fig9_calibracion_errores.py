@@ -1,9 +1,9 @@
 """
-Fig. 9 (nueva; R1-6c, R2-4, R2-8) — Calibración, estabilidad entre splits y caracterización de errores.
-(a, b) Diagramas de confiabilidad por trazador (test, 25 splits agrupados) de todos los modelos.
-(c, d) Sensibilidad por split (umbral 0.5) de todos los modelos; se señala la corrida fallida de late fusion.
-(e, f) Tasa de error de pooled por subgrupo (IC 95 % de Wilson), separando AD (falsos negativos) y CN (falsos
-positivos); p de la prueba exacta de Fisher/χ² de analysis_errores.py.
+Fig. 9 (new; R1-6c, R2-4, R2-8) — Calibration, stability across splits and characterization of errors.
+(a, b) Reliability diagrams per tracer (test, 25 splits pooled) for all models.
+(c, d) Sensitivity per split (threshold 0.5) for all models; the failed late-fusion run is labelled.
+(e, f) Error rate of the pooled model per subgroup (Wilson 95% CI), separately for AD (false negatives) and CN (false
+positives); p from Fisher's exact / χ² test computed in analysis_errores.py.
 """
 import os
 
@@ -39,7 +39,7 @@ fig = plt.figure(figsize=(E.W2, 8.6))
 gs = fig.add_gridspec(3, 2, height_ratios=[1, 0.9, 1.25], hspace=0.55, wspace=0.32)
 gs3 = gs[2, :].subgridspec(1, 2, wspace=0.62)
 
-# ------------------------------------------------------------------ (a, b) confiabilidad
+# ------------------------------------------------------------------ (a, b) reliability
 for i, tr in enumerate(["FDG", "AV45"]):
     ax = fig.add_subplot(gs[0, i])
     ax.plot([0, 1], [0, 1], color="#555555", ls=":", lw=0.8)
@@ -66,7 +66,7 @@ for i, tr in enumerate(["FDG", "AV45"]):
         ax.legend(handles=hs, loc="upper left", frameon=False, fontsize=5.8, handlelength=2.0, markerscale=0.8,
                   labelspacing=0.3, borderaxespad=0.1)
 
-# ------------------------------------------------------------------ (c, d) sensibilidad por split
+# ------------------------------------------------------------------ (c, d) sensitivity per split
 rng = np.random.default_rng(1)
 for i, tr in enumerate(["FDG", "AV45"]):
     ax = fig.add_subplot(gs[1, i])
@@ -91,8 +91,8 @@ for i, tr in enumerate(["FDG", "AV45"]):
     E.hgrid(ax)
     E.panel(ax, "cd"[i], x=-0.2)
 
-# ------------------------------------------------------------------ (e, f) error de pooled por subgrupo
-ROWS = [  # (dx, variable, grupos, etiquetas, título de la fila)
+# ------------------------------------------------------------------ (e, f) error of the pooled model per subgroup
+ROWS = [  # (dx, variable, groups, labels, row title)
     ("AD", "amiloide", ["A+", "A-"], ["A+", "A−"], "AD · amyloid status"),
     ("AD", "periodo", ["2011-2016", "2017+"], ["2011–16", "2017+"], "AD · acquisition period"),
     ("AD", "edad_grupo", ["< 75", "≥ 75"], ["<75 y", "≥75 y"], "AD · age"),

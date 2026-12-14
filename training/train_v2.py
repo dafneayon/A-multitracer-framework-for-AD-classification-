@@ -1,26 +1,26 @@
 """
-Entrenamiento v2 (revisión JMI-260582). Un split (de splits_v2.csv) y un modelo por ejecución.
+Training v2 (revision of JMI-260582). One split (from splits_v2.csv) and one model per run.
 
-Modelos (--model), todos con el mismo backbone SFCN e hiperparámetros:
-  fdg            SFCN solo con FDG
-  amy            SFCN solo con florbetapir
-  pooled         SFCN con ambos trazadores, SIN indicador de trazador              (R1-1a)
-  late_fusion    modelo del paper: logits del SFCN + embedding del trazador -> MLP  (modelo original)
-  feature_fusion features de 64-d del SFCN + embedding del trazador -> MLP          (R1-1c)
-  film           el trazador modula cada bloque convolucional (FiLM)               (R1-1c, R1-4c)
+Models (--model), all with the same SFCN backbone and hyperparameters:
+  fdg            SFCN trained on FDG only
+  amy            SFCN trained on florbetapir only
+  pooled         SFCN trained on both tracers, WITHOUT a tracer indicator            (R1-1a)
+  late_fusion    model of the submitted paper: SFCN logits + tracer embedding -> MLP  (original model)
+  feature_fusion 64-d SFCN features + tracer embedding -> MLP                        (R1-1c)
+  film           the tracer modulates each convolutional block (FiLM)                (R1-1c, R1-4c)
 
-Cambios respecto al código original (y comentario del revisor que atienden):
-  - splits compartidos por todos los modelos, a nivel de sujeto (R1-2b)
-  - mismo máximo de épocas, paciencia, lr, weight decay y batch para todos (R1-6a, R1-6b)
-  - dropout sobre el vector de 64 features, no sobre los 2 logits (R1-8d)
-  - intensidad: SUVR / 2.5 recortado a [0, 1] (constante fija común) en lugar de ScaleIntensity (R1-8c);
-    --intensity scaleintensity reproduce el comportamiento original como análisis de sensibilidad
-  - se guardan logits, probabilidades, features de 64-d y época de parada por scan (R1-2, R1-1d, R1-6c)
-  - umbral de decisión elegido en validación por trazador (Youden), además del 0.5 por defecto (R1-6c)
-  - modelos con ambos trazadores: cada batch de entrenamiento lleva mitad FDG y mitad AV45 (R1-6d); las
-    clases no se balancean (el umbral de validación por trazador corrige la calibración)
+Changes with respect to the original code (and the reviewer comment they address):
+  - splits shared by all models, at the participant level (R1-2b)
+  - same maximum number of epochs, patience, lr, weight decay and batch size for all models (R1-6a, R1-6b)
+  - dropout on the 64-feature vector, not on the 2 logits (R1-8d)
+  - intensity: SUVR / 2.5 clipped to [0, 1] (common fixed constant) instead of ScaleIntensity (R1-8c);
+    --intensity scaleintensity reproduces the original behaviour as a sensitivity analysis
+  - logits, probabilities, 64-d features and stopping epoch are saved per scan (R1-2, R1-1d, R1-6c)
+  - decision threshold selected on validation per tracer (Youden), in addition to the default 0.5 (R1-6c)
+  - models trained on both tracers: each training batch contains half FDG and half AV45 scans (R1-6d); the
+    classes are not balanced (the per-tracer validation threshold corrects the calibration)
 
-Uso: python train_v2.py --model late_fusion --split_id 0 [--intensity suvr|scaleintensity]
+Usage: python train_v2.py --model late_fusion --split_id 0 [--intensity suvr|scaleintensity]
 """
 import argparse
 import json
@@ -43,10 +43,10 @@ HP = dict(batch_size=6, lr=1e-4, weight_decay=5e-4, max_epochs=200, patience=8, 
           block_dropout=0.5, film_embed=16, seed_base=1000)
 
 
-# ---------------------------------------------------------------- modelo
+# ---------------------------------------------------------------- model
 class SFCNBackbone(nn.Module):
-    """SFCN (InstanceNorm, 5 bloques conv + proyección a 64) que devuelve un vector de 64 features.
-    Con film=True, cada bloque se modula por gamma/beta derivados del trazador (FiLM)."""
+    """SFCN (InstanceNorm, 5 conv blocks + projection to 64) that returns a 64-feature vector.
+    With film=True, each block is modulated by gamma/beta derived from the tracer (FiLM)."""
     CH = [32, 64, 128, 256, 256]
 
     def __init__(self, film=False):
@@ -62,7 +62,7 @@ class SFCNBackbone(nn.Module):
         if film:
             self.tracer_emb = nn.Embedding(2, HP["film_embed"])
             self.film_layers = nn.ModuleList(nn.Linear(HP["film_embed"], 2 * c) for c in self.CH + [64])
-            for fl in self.film_layers:  # inicia como identidad (gamma=0 -> escala 1, beta=0)
+            for fl in self.film_layers:  # starts as the identity (gamma=0 -> scale 1, beta=0)
                 nn.init.zeros_(fl.weight)
                 nn.init.zeros_(fl.bias)
 
@@ -107,7 +107,7 @@ class Net(nn.Module):
         return self.classifier(z), f
 
 
-# ---------------------------------------------------------------- datos
+# ---------------------------------------------------------------- data
 def make_transforms(intensity):
     t = [LoadImaged(keys="img", image_only=True), EnsureChannelFirstd(keys="img")]
     if intensity == "suvr":
@@ -119,8 +119,8 @@ def make_transforms(intensity):
 
 
 class BalancedTracerBatchSampler(torch.utils.data.Sampler):
-    """Cada batch tiene la mitad de scans FDG y la mitad AV45 (R1-6d). En cada época se recorren todos los
-    scans del trazador mayoritario; el minoritario se baraja y se reutiliza (remuestreo) hasta igualarlo."""
+    """Each batch contains half FDG and half AV45 scans (R1-6d). In each epoch all scans of the majority tracer
+    are used; the minority tracer is shuffled and reused (resampled) to match it."""
 
     def __init__(self, tracers, batch_size, seed):
         self.groups = [np.where(np.asarray(tracers) == t)[0] for t in (0, 1)]
@@ -151,7 +151,7 @@ def make_loader(df, tf, shuffle, seed, balance_tracer=False, steps_per_epoch=Non
         bs = BalancedTracerBatchSampler([it["tracer"] for it in items], HP["batch_size"], seed)
         return DataLoader(ds, batch_sampler=bs, num_workers=2)
     g = torch.Generator().manual_seed(seed)
-    if steps_per_epoch:  # época de tamaño fijo en pasos (muestreo con reemplazo), p. ej. para la curva de aprendizaje
+    if steps_per_epoch:  # epoch of fixed size in steps (sampling with replacement), e.g. for the learning curve
         smp = torch.utils.data.RandomSampler(ds, replacement=True, num_samples=steps_per_epoch * HP["batch_size"],
                                              generator=g)
         return DataLoader(ds, batch_size=HP["batch_size"], sampler=smp, num_workers=2)
@@ -198,12 +198,12 @@ def main(a):
         df = df[df.tracer == "FDG"]
     elif a.model == "amy":
         df = df[df.tracer == "AV45"]
-    if a.splits_file is None:  # experimento principal: splits_v2 a nivel de sujeto
+    if a.splits_file is None:  # main experiment: participant-level splits_v2
         sp = pd.read_csv(os.path.join(BASE, "splits_v2.csv"))
         sp = sp[sp.split_id == a.split_id]
         df = df.merge(sp[["subject_id", "partition", "repeat", "fold"]], on="subject_id")
         out_dir = os.path.join(BASE, "runs", f"{a.model}_{a.intensity}", f"split{a.split_id:02d}")
-    else:  # experimentos adicionales: particiones a nivel de scan; los scans no listados no se usan
+    else:  # additional experiments: scan-level partitions; scans that are not listed are not used
         sp = pd.read_csv(os.path.join(BASE, a.splits_file))
         sp = sp[sp.split_id == a.split_id]
         config = sp.config.iloc[0]

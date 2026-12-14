@@ -1,17 +1,17 @@
 """
-Resumen de la explicabilidad del modelo pooled (R1-5), a partir de explain_pooled.py.
+Summary of the explainability of the pooled model (R1-5), from the output of explain_pooled.py.
 
-Medida principal por región: diferencia de densidad de IG (IG por vóxel) entre AD y CN, en log-odds de AD.
-Con una aproximación lineal, IG ≈ x·w, así que la diferencia AD−CN es positiva en las regiones que el modelo usa para
-discriminar, tanto si AD tiene menos captación (FDG, w<0) como más (florbetapir, w>0).
+Main measure per region: difference in IG density (IG per voxel) between AD and CN, in AD log-odds.
+With a linear approximation, IG ≈ x·w, so the AD−CN difference is positive in the regions the model uses to
+discriminate, whether AD has lower uptake (FDG, w<0) or higher uptake (florbetapir, w>0).
 
-Análisis:
-  1. Top regiones por trazador (media de 5 repeticiones).
-  2. Reproducibilidad: Spearman entre los perfiles regionales de las 5 repeticiones (modelos independientes).
-  3. Plausibilidad biológica: Spearman entre el perfil IG y |d de Cohen| de la SUVR regional AD vs CN.
-  4. Especificidad por trazador: Spearman entre los perfiles de FDG y de florbetapir del MISMO modelo.
-  5. Prueba de aleatorización (Adebayo 2018): Spearman entre IG del modelo entrenado y de uno aleatorio.
-  6. Figuras: mapas AD−CN sobre la plantilla y barras de las 15 regiones principales.
+Analyses:
+  1. Top regions per tracer (mean of 5 repetitions).
+  2. Reproducibility: Spearman correlation between the regional profiles of the 5 repetitions (independent models).
+  3. Biological plausibility: Spearman correlation between the IG profile and |Cohen's d| of regional SUVR, AD vs CN.
+  4. Tracer specificity: Spearman correlation between the FDG and florbetapir profiles of the SAME model.
+  5. Randomization test (Adebayo 2018): Spearman correlation between the IG of the trained model and of a random one.
+  6. Figures: AD−CN maps over the template and bar plots of the 15 main regions.
 """
 import itertools
 import os
@@ -76,7 +76,7 @@ lines += ["## Prueba de aleatorización de parámetros (split 0)",
           *[f"- {t}: Spearman entrenado vs aleatorio, mediana {v.median():.2f} (RIC {v.quantile(.25):.2f}–{v.quantile(.75):.2f})"
             for t, v in sr.groupby("tracer").spearman], ""]
 
-# mapas AD − CN promediados sobre repeticiones, llevados a la rejilla de 1 mm
+# AD − CN maps averaged over repetitions, resampled to the 1 mm grid
 tpl = nib.load(TPL)
 t = tpl.get_fdata()
 fig, ax = plt.subplots(2, 5, figsize=(20, 8))

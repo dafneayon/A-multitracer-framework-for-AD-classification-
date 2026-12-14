@@ -1,16 +1,16 @@
 """
-Splits compartidos por TODOS los modelos (respuesta a R1-2b): validación cruzada estratificada repetida
-a nivel de sujeto, 5 repeticiones × 5 folds = 25 splits.
+Splits shared by ALL models (response to R1-2b): repeated stratified cross-validation at the participant
+level, 5 repetitions × 5 folds = 25 splits.
 
-- Unidad: sujeto (sus scans FDG y AV45 siempre caen en la misma partición).
-- Estratos: diagnóstico × perfil de trazador (fdg_only, amy_only, both).
-- En cada split: test = 1 fold (20 % de los sujetos); del resto, validación = 15 % del total de sujetos
-  (estratificada igual), para early stopping y selección de umbral; entrenamiento = resto (~65 %).
-- Cada sujeto aparece exactamente una vez en test por repetición → predicciones out-of-fold completas.
-- Los modelos de un solo trazador usan las filas de su trazador con la MISMA asignación de sujetos, de modo
-  que todos los modelos se evalúan en los mismos sujetos (comparaciones pareadas, DeLong, McNemar).
+- Unit: participant (their FDG and AV45 scans always fall in the same partition).
+- Strata: diagnosis × tracer profile (fdg_only, amy_only, both).
+- In each split: test = 1 fold (20% of the participants); from the rest, validation = 15% of all participants
+  (stratified in the same way), for early stopping and threshold selection; training = the rest (~65%).
+- Each participant appears exactly once in the test set per repetition → complete out-of-fold predictions.
+- The single-tracer models use the rows of their tracer with the SAME assignment of participants, so that all
+  models are evaluated on the same participants (paired comparisons, DeLong, McNemar).
 
-Salida: training/splits_v2.csv (split_id, repeat, fold, subject_id, partition) y resumen de balance.
+Output: training/splits_v2.csv (split_id, repeat, fold, subject_id, partition) and a balance summary.
 """
 import os
 
@@ -39,12 +39,12 @@ for r in range(N_REPEATS):
 sp = pd.DataFrame(rows)
 sp.to_csv(os.path.join(BASE, "splits_v2.csv"), index=False)
 
-# comprobaciones
+# checks
 assert sp.groupby(["split_id", "subject_id"]).size().max() == 1, "sujeto repetido dentro de un split"
 tests = sp[sp.partition == "test"].groupby(["repeat", "subject_id"]).size()
 assert (tests == 1).all() and tests.groupby("repeat").size().eq(len(subj)).all(), "test no cubre a todos"
 
-# balance por partición (en scans)
+# balance per partition (in scans)
 x = sp.merge(df, on="subject_id")
 bal = x.groupby(["partition", "tracer", "dx"]).size().unstack("dx").groupby(["partition", "tracer"]).sum()
 bal = (bal / N_REPEATS / N_FOLDS).round(1)

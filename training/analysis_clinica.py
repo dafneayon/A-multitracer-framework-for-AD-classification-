@@ -1,11 +1,11 @@
 """
-Análisis con datos clínicos de ADNIMERGE (cohort/clinica_por_scan.csv).
+Analyses with clinical data from ADNIMERGE (cohort/clinica_por_scan.csv).
 
-1) Sensibilidad a la etiqueta (R1-3b/c; exploratorio): se repiten las comparaciones principales excluyendo del TEST
-   los scans cuyo diagnóstico en la visita (±180 días) no coincide con la etiqueta (CN con MCI/Dementia en la visita,
-   AD con MCI) y los scans sin visita en ±180 días. Los modelos NO se reentrenan.
-2) Subgrupos por sexo y edad (previstos en el pre-registro "cuando estén disponibles"): métricas por modelo.
-Salidas: analysis/suvr/clinica/{comparaciones_etiqueta_visita.csv, subgrupos_sexo_edad.csv, RESUMEN_clinica.md}
+1) Label sensitivity (R1-3b/c; exploratory): the main comparisons are repeated after excluding from the TEST set
+   the scans whose diagnosis at the visit (±180 days) does not match the label (CN with MCI/dementia at the visit,
+   AD with MCI) and the scans without a visit within ±180 days. The models are NOT retrained.
+2) Subgroups by sex and age (planned in the pre-registration "when available"): metrics per model.
+Outputs: analysis/suvr/clinica/{comparaciones_etiqueta_visita.csv, subgrupos_sexo_edad.csv, RESUMEN_clinica.md}
 """
 import os
 
@@ -44,7 +44,7 @@ cp.to_csv(os.path.join(OUT, "comparaciones_etiqueta_visita.csv"), index=False)
 mt = A.model_table(pf, N_BOOT, rng)
 mt.to_csv(os.path.join(OUT, "metricas_etiqueta_visita.csv"), index=False)
 
-# subgrupos por sexo y edad (mediana de la cohorte)
+# subgroups by sex and age (cohort median)
 med = cl.age.median()
 cl["edad_grupo"] = np.where(cl.age < med, f"< {med:.0f}", f"≥ {med:.0f}")
 sg = []

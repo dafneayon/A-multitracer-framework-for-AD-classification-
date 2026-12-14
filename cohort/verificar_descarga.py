@@ -1,11 +1,11 @@
 """
-Verifica las imágenes descargadas de IDA contra scans_master_v2.csv.
+Checks the images downloaded from IDA against scans_master_v2.csv.
 
-IDA guarda cada imagen como  .../ADNI/<sujeto>/<serie>/<fecha>/I<id>/*.dcm
-El script busca todas las carpetas I<id> bajo raw/ y cuenta sus .dcm.
+IDA stores each image as  .../ADNI/<subject>/<series>/<date>/I<id>/*.dcm
+The script finds all I<id> folders under raw/ and counts their .dcm files.
 
-Uso:  python3 ~/data_v2/cohort/verificar_descarga.py
-Salida: cohort/estado_descarga.csv  (una fila por scan del master)
+Usage:  python3 cohort/verificar_descarga.py
+Output: cohort/estado_descarga.csv  (one row per scan of the master list)
 """
 import os
 import re
@@ -15,7 +15,7 @@ BASE = os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2"))
 RAW = os.path.join(BASE, "raw")
 master = pd.read_csv(os.path.join(BASE, "cohort", "scans_master_v2.csv"))
 
-found = {}  # image_id -> (ruta, n_dcm)
+found = {}  # image_id -> (path, n_dcm)
 for root, dirs, files in os.walk(RAW):
     name = os.path.basename(root)
     if re.fullmatch(r"I\d+", name):

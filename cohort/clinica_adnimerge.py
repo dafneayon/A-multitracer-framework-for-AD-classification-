@@ -1,11 +1,11 @@
 """
-Datos clínicos por scan desde ADNIMERGE (R1-3b/c, R2-10).
+Clinical data per scan from ADNIMERGE (R1-3b/c, R2-10).
 
-- Edad en el scan = AGE (edad en la visita basal) + (fecha del scan − EXAMDATE_bl) / 365.25.
-- Sexo, escolaridad, APOE4 y DX_bl: constantes por sujeto.
-- Diagnóstico, MMSE, CDR-SB y CDR global en la visita: visita de ADNIMERGE más cercana a la fecha del scan con ese
-  dato disponible, como máximo a 180 días (se guarda la distancia en días).
-Salidas: cohort/clinica_por_scan.csv, cohort/TABLA1.md
+- Age at scan = AGE (age at the baseline visit) + (scan date − EXAMDATE_bl) / 365.25.
+- Sex, education, APOE4 and DX_bl: constant per participant.
+- Diagnosis, MMSE, CDR-SB and global CDR at the visit: the ADNIMERGE visit closest to the scan date with that
+  value available, at most 180 days away (the distance in days is stored).
+Outputs: cohort/clinica_por_scan.csv, cohort/TABLA1.md
 """
 import os
 
@@ -48,7 +48,7 @@ keep = ["image_id", "subject_id", "tracer", "dx", "acq_date", "periodo", "fabric
         "CDRSB_visita", "CDGLOBAL_visita", "CDRSB_dias"]
 d[keep].to_csv(os.path.join(B, "cohort/clinica_por_scan.csv"), index=False)
 
-# ---------------------------------------------------------------- tabla 1
+# ---------------------------------------------------------------- table 1
 def fmt_cont(x):
     x = x.dropna()
     return f"{x.mean():.1f} ± {x.std():.1f} (n={len(x)})"

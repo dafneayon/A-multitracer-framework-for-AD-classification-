@@ -1,8 +1,8 @@
 """
-Resume la consistencia FDG–AV45 (pares de la misma visita):
-  - pasada 1 (plantilla PET) vs pasada 2 (plantilla AV45): Wilcoxon pareado
-  - AD vs CN y A+ vs A− en cada pasada: Mann–Whitney + correlación biserial de rangos
-Salida: qc/paired_consistency_summary.csv
+Summarizes the FDG–AV45 consistency (pairs from the same visit):
+  - pass 1 (PET template) vs pass 2 (AV45 template): paired Wilcoxon test
+  - AD vs CN and A+ vs A− in each pass: Mann–Whitney test + rank-biserial correlation
+Output: qc/paired_consistency_summary.csv
 """
 import glob
 import json

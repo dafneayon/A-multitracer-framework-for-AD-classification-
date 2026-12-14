@@ -1,14 +1,14 @@
 """
-Baselines sin deep learning (R1-4a), con los mismos 25 splits que las CNN (splits_v2.csv) y el mismo formato de
-predicciones (runs/<modelo>_suvr/splitXX/predictions.csv), para compararlos con analysis_v2.
+Non-deep-learning baselines (R1-4a), with the same 25 splits as the CNNs (splits_v2.csv) and the same prediction
+format (runs/<model>_suvr/splitXX/predictions.csv), so that they can be compared with analysis_v2.
 
-Cada baseline se ajusta por separado en cada trazador (un modelo lineal no puede compartir pesos entre FDG y
-florbetapir: la dirección del efecto es opuesta, hipometabolismo vs. depósito):
-  suvr_global   1 variable. FDG: SUVR de la meta-ROI (aprox. Landau 2011; ref. pons).
-                AV45: SUVR cortical Centiloid (ref. cerebelo completo). Regresión logística sin penalización.
-  regional_lr   110 SUVR regionales (Harvard–Oxford). Estandarización + regresión logística L2; C elegido en
-                validación por log-loss (igual que la parada temprana de las CNN) en una rejilla de 11 valores.
-Uso: python baselines.py
+Each baseline is fitted separately for each tracer (a linear model cannot share weights between FDG and
+florbetapir: the direction of the effect is opposite, hypometabolism vs. deposition):
+  suvr_global   1 variable. FDG: meta-ROI SUVR (approx. Landau 2011; pons reference).
+                AV45: Centiloid cortical SUVR (whole-cerebellum reference). Unpenalized logistic regression.
+  regional_lr   110 regional SUVR values (Harvard–Oxford). Standardization + L2 logistic regression; C selected on
+                the validation set by log-loss (as for the early stopping of the CNNs) over a grid of 11 values.
+Usage: python baselines.py
 """
 import json
 import os

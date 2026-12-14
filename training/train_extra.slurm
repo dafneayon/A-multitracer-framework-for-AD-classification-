@@ -1,9 +1,9 @@
 #!/bin/bash
-# Experimentos adicionales (exploratorios): una línea de tareas_extra.txt por tarea del array.
-#   0–26    fabricante dejado fuera (pooled, fdg, amy × 3 fabricantes × 3 semillas)  -> runs_lomo/
-#   27–86   curva de aprendizaje (especialista y pooled × 6 configuraciones × 5 folds) -> runs_lc/
+# Additional (exploratory) experiments: one line of tareas_extra.txt per array task.
+#   0–26    leave-one-manufacturer-out (pooled, fdg, amy × 3 manufacturers × 3 seeds)  -> runs_lomo/
+#   27–86   learning curve (single-tracer and pooled × 6 configurations × 5 folds)     -> runs_lc/
 #   87–161  ScaleIntensity (pooled, fdg, amy × 25 splits)                              -> runs/*_scaleintensity/
-# Uso: sbatch --array=0-161%6 train_extra.slurm   (las tareas ya terminadas no hacen nada)
+# Usage: sbatch --array=0-161%6 train_extra.slurm   (tasks already completed do nothing)
 #SBATCH --job-name=train_extra
 #SBATCH --partition=gpu-a100,gpu-l40,gpu-h100
 #SBATCH --gres=gpu:1

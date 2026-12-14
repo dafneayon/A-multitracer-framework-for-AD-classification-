@@ -1,8 +1,8 @@
 """
-Fig. 4 — Rendimiento por split (25 = 5 repeticiones × 5 folds) de pooled y del especialista de cada trazador, en el
-estilo de la Fig. 3 de la versión enviada (cajas azul/rojo, 4 métricas). Se añaden los puntos de cada split
-(textura además del color) y el AUROC de los otros modelos se muestra en la Fig. 5.
-Umbral 0.5, métricas en el conjunto de test de cada split.
+Fig. 4 — Performance per split (25 = 5 repetitions × 5 folds) of the pooled model and of the single-tracer model of
+each tracer, in the style of Fig. 3 of the submitted version (blue/red boxes, 4 metrics). The points of each split
+are added (texture in addition to colour); the AUROC of the other models is shown in Fig. 5.
+Threshold 0.5, metrics on the test set of each split.
 """
 import glob
 import os

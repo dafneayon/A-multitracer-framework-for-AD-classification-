@@ -1,8 +1,8 @@
 #!/bin/bash
-# Los 150 entrenamientos (6 modelos × 25 splits) en un solo array, con 6 GPUs simultáneas como máximo.
-# Orden por prioridad: índices 0–99 = late_fusion, pooled, fdg, amy; 100–149 = feature_fusion, film.
-# Tarea k -> modelo MODELS[k / 25], split k % 25. Si el resumen ya existe, la tarea no hace nada.
-# Uso: sbatch --array=0-149%6 train_v2_all.slurm
+# The 150 training runs (6 models × 25 splits) in a single array, with at most 6 GPUs at a time.
+# Priority order: indices 0–99 = late_fusion, pooled, fdg, amy; 100–149 = feature_fusion, film.
+# Task k -> model MODELS[k / 25], split k % 25. If the summary already exists, the task does nothing.
+# Usage: sbatch --array=0-149%6 train_v2_all.slurm
 #SBATCH --job-name=train_v2_all
 #SBATCH --partition=gpu-a100,gpu-l40,gpu-h100
 #SBATCH --gres=gpu:1

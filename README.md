@@ -50,8 +50,8 @@ export DATA_ROOT=/path/to/working/folder # default: ~/data_v2
 
 `DATA_ROOT` must have the same layout as this repository (`cohort/`, `pipeline/`, `training/`, ...)
 plus `raw/` (DICOM downloaded from IDA), `templates/` (see `templates/README.md`) and the
-outputs created by the scripts (`dicom/`, `processed/`, `training/runs/`, ...). Comments in the
-code are partly in Spanish. The SLURM files are examples for our cluster; adjust partitions and
+outputs created by the scripts (`dicom/`, `processed/`, `training/runs/`, ...). Code comments are in
+English; some console messages, output file names and column names remain in Spanish. The SLURM files are examples for our cluster; adjust partitions and
 activate your environment where indicated.
 
 ## Workflow

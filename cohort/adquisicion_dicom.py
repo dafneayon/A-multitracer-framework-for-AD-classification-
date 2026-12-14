@@ -1,7 +1,7 @@
 """
-Parámetros de adquisición y reconstrucción por scan desde la cabecera DICOM (R2-1): dosis inyectada, duración y
-número de frames, método de reconstrucción, kernel, corrección de atenuación/dispersión, tamaño de vóxel.
-Se lee el primer archivo de cada serie (y se cuentan los frames). Salidas: cohort/adquisicion_dicom.csv, ADQUISICION.md
+Acquisition and reconstruction parameters per scan from the DICOM header (R2-1): injected dose, duration and
+number of frames, reconstruction method, kernel, attenuation/scatter correction, voxel size.
+The first file of each series is read (and the frames are counted). Outputs: cohort/adquisicion_dicom.csv, ADQUISICION.md
 """
 import glob
 import os

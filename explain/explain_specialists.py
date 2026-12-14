@@ -1,9 +1,9 @@
 """
-Integrated Gradients de los especialistas fdg y amy (R1-5e: "the same maps for the single-tracer baselines").
+Integrated Gradients of the single-tracer models fdg and amy (R1-5e: "the same maps for the single-tracer baselines").
 
-Mismo método que explain_pooled.py (IG 32 pasos, log-odds de AD, referencia = media de los CN de entrenamiento del
-mismo trazador y split; cada scan con el modelo del split en que fue test; 25 splits).
-Salidas (explain/out/): regional_ig_fdg.csv, regional_ig_amy.csv, maps/ig_<modelo>_<tr>_<dx>_rep<r>.npy
+Same method as explain_pooled.py (IG with 32 steps, AD log-odds, reference = mean of the CN training scans of the
+same tracer and split; each scan explained by the model of the split in which it was tested; 25 splits).
+Outputs (explain/out/): regional_ig_fdg.csv, regional_ig_amy.csv, maps/ig_<model>_<tr>_<dx>_rep<r>.npy
 """
 import os
 

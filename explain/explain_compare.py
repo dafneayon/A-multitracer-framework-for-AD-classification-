@@ -1,13 +1,14 @@
 """
-Comparación de atribuciones pooled vs especialistas (R1-5e) y atribuciones de los errores de pooled (R2-8).
+Comparison of the attributions of the pooled and single-tracer models (R1-5e) and attributions of the errors of the
+pooled model (R2-8).
 
-1. Perfil regional AD−CN (densidad de IG en 110 regiones) de pooled y del especialista del mismo trazador:
-   Spearman entre ambos (y por repetición), comparado con la reproducibilidad de pooled consigo mismo.
-2. Por scan: Spearman entre las 110 atribuciones regionales de pooled y del especialista para el mismo scan y
-   repetición, frente a pooled vs pooled en distintas repeticiones del mismo scan.
-3. Correlación vóxel a vóxel de los mapas AD−CN (dentro del cerebro).
-4. R2-8: perfiles regionales de los falsos negativos y falsos positivos de pooled frente a VP y VN.
-Salidas: explain/out/RESUMEN_comparacion_especialistas.md, comparacion_regiones_<tr>.csv, mapas_pooled_vs_especialista.png
+1. Regional AD−CN profile (IG density in 110 regions) of the pooled model and of the single-tracer model of the same
+   tracer: Spearman correlation between them (also per repetition), compared with the reproducibility of the pooled model.
+2. Per scan: Spearman correlation between the 110 regional attributions of the pooled and single-tracer models for the
+   same scan and repetition, vs. pooled vs. pooled in different repetitions of the same scan.
+3. Voxel-wise correlation of the AD−CN maps (within the brain).
+4. R2-8: regional profiles of the false negatives and false positives of the pooled model vs. TP and TN.
+Outputs: explain/out/RESUMEN_comparacion_especialistas.md, comparacion_regiones_<tr>.csv, mapas_pooled_vs_especialista.png
 """
 import itertools
 import os
@@ -52,7 +53,7 @@ for i, (tr, sm) in enumerate(SPEC.items()):
     r_rep = [spearmanr(pp.loc[r], ps.loc[r]).statistic for r in pp.index]
     r_pp = [spearmanr(pp.loc[a], pp.loc[b]).statistic for a, b in itertools.combinations(pp.index, 2)]
     r_ss = [spearmanr(ps.loc[a], ps.loc[b]).statistic for a, b in itertools.combinations(ps.index, 2)]
-    # por scan
+    # per scan
     m = p.merge(s, on=["image_id", "repeat"], suffixes=("_p", "_s"))
     per_scan = [spearmanr(a, b).statistic for a, b in zip(m[[c + "_p" for c in cols]].values, m[[c + "_s" for c in cols]].values)]
     pw = p.set_index(["image_id", "repeat"])[cols]
@@ -60,7 +61,7 @@ for i, (tr, sm) in enumerate(SPEC.items()):
     for iid, g in pw.groupby(level=0):
         if len(g) >= 2:
             same.append(spearmanr(g.values[0], g.values[1]).statistic)
-    # mapas vóxel
+    # voxel maps
     def vmap(prefix):
         return np.mean([np.load(os.path.join(E, "maps", f"{prefix}_{tr}_AD_rep{r}.npy")) -
                         np.load(os.path.join(E, "maps", f"{prefix}_{tr}_CN_rep{r}.npy")) for r in range(5)], 0)
@@ -83,7 +84,7 @@ for i, (tr, sm) in enumerate(SPEC.items()):
            "| Región | Rango pooled | Rango especialista |", "|---|---|---|"]
     md += [f"| {r.region} | {r.rango_pooled} | {r.rango_especialista} |" for r in top.sort_values("rango_pooled").head(10).itertuples()]
     md.append("")
-    # R2-8: errores
+    # R2-8: errors
     p2 = p.copy()
     p2["res"] = np.select([(p2.dx == "AD") & (p2.correct == 1), p2.dx == "AD", p2.correct == 1], ["VP", "FN", "VN"], "FP")
     g = p2.groupby("res")

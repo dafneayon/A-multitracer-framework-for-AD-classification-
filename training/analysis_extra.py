@@ -1,14 +1,14 @@
 """
-Intervalos de confianza formales de los análisis EXPLORATORIOS (no pre-registrados), con los mismos métodos que
-analysis_v2 (bootstrap de sujetos, 2000 réplicas, semilla 2026; DeLong sobre la probabilidad promediada):
+Formal confidence intervals of the EXPLORATORY analyses (not pre-registered), with the same methods as
+analysis_v2 (participant bootstrap, 2000 replicates, seed 2026; DeLong on the averaged probability):
 
-  1. ScaleIntensity vs SUVR (R1-8c): mismo modelo, 25 splits. ΔAUROC = scaleintensity − suvr.
-  2. Fabricante dejado fuera (R1-7b, R2-1): por fabricante excluido, pooled − especialista sobre sus scans;
-     las 3 semillas hacen de "repeticiones" (se promedia el AUROC sobre semillas en cada réplica).
-  3. Curva de aprendizaje (R1-4b): por trazador y fracción, pooled − especialista (pasos equivalentes) sobre las
-     predicciones fuera de muestra de los 5 folds de la repetición 0; Nadeau–Bengio con los 5 folds.
-  4. Periodo 2011–2016 (R1-3a): comparaciones primarias, secundarias y ablación restringidas a esos scans.
-Salidas: analysis/suvr/extra/*.csv y RESUMEN_extra.md
+  1. ScaleIntensity vs SUVR (R1-8c): same model, 25 splits. ΔAUROC = scaleintensity − suvr.
+  2. Leave-one-manufacturer-out (R1-7b, R2-1): per excluded manufacturer, pooled − single-tracer on its scans;
+     the 3 seeds act as "repetitions" (the AUROC is averaged over seeds in each replicate).
+  3. Learning curve (R1-4b): per tracer and fraction, pooled − single-tracer (equivalent steps) on the
+     out-of-sample predictions of the 5 folds of repetition 0; Nadeau–Bengio with the 5 folds.
+  4. Period 2011–2016 (R1-3a): primary and secondary comparisons and ablation restricted to those scans.
+Outputs: analysis/suvr/extra/*.csv and RESUMEN_extra.md
 """
 import glob
 import os
@@ -33,7 +33,7 @@ def read_runs(pattern):
 
 
 def paired(pa, pb, rep_col):
-    """ΔAUROC (a − b) promediado sobre 'rep_col', IC bootstrap de sujetos, DeLong sobre la media por scan."""
+    """ΔAUROC (a − b) averaged over 'rep_col', participant bootstrap CI, DeLong on the mean per scan."""
     Ma = pa.pivot_table(index="image_id", columns=rep_col, values="prob_ad")
     Mb = pb.pivot_table(index="image_id", columns=rep_col, values="prob_ad")
     ids = Ma.index.intersection(Mb.index)
@@ -62,7 +62,7 @@ for m in ["pooled", "fdg", "amy"]:
         r = paired(a[a.tracer == tr], b[b.tracer == tr], "repeat")
         rows.append(dict(analisis="ScaleIntensity − SUVR", comparacion=m, trazador=tr, **r))
 
-# ---------------------------------------------------------------- 2) fabricante dejado fuera
+# ---------------------------------------------------------------- 2) leave-one-manufacturer-out
 lomo = {m: read_runs(os.path.join(B, "runs_lomo", f"{m}_suvr", "*", "split*", "predictions.csv")) for m in ["pooled", "fdg", "amy"]}
 for m, p in lomo.items():
     p["fab"] = p.src.str.extract(r"/sin_([A-Za-z]+)_s\d/")[0]
@@ -74,7 +74,7 @@ for fab in ["GE", "Siemens", "Philips"]:
         r = paired(a, b, "seed")
         rows.append(dict(analisis="Fabricante excluido: pooled − especialista", comparacion=f"sin {fab}", trazador=tr, **r))
 
-# ---------------------------------------------------------------- 3) curva de aprendizaje
+# ---------------------------------------------------------------- 3) learning curve
 for tr, spec in A.SINGLE.items():
     for pct in [10, 25, 50, 100]:
         if pct == 100:
@@ -97,7 +97,7 @@ for tr, spec in A.SINGLE.items():
 ex = pd.DataFrame(rows)
 ex.to_csv(os.path.join(OUT, "comparaciones_extra.csv"), index=False)
 
-# ---------------------------------------------------------------- 4) periodo 2011–2016
+# ---------------------------------------------------------------- 4) period 2011–2016
 preds, _ = A.load("suvr")
 ids = set(df.image_id[df.periodo == "2011-2016"])
 pf = {m: p[p.image_id.isin(ids)].copy() for m, p in preds.items() if m in ["fdg", "amy", "pooled", "late_fusion", "feature_fusion", "film"]}
@@ -118,7 +118,7 @@ pe.to_csv(os.path.join(OUT, "comparaciones_2011_2016.csv"), index=False)
 mt = A.model_table(pf, N_BOOT, rng)
 mt.to_csv(os.path.join(OUT, "metricas_2011_2016.csv"), index=False)
 
-# ---------------------------------------------------------------- resumen
+# ---------------------------------------------------------------- summary
 f = lambda v, lo, hi: f"{v:+.3f} [{lo:+.3f}, {hi:+.3f}]"
 md = ["# Análisis exploratorios con IC 95 % (bootstrap de sujetos)", ""]
 for an, g in ex.groupby("analisis", sort=False):

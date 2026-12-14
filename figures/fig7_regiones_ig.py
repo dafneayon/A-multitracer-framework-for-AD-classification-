@@ -1,11 +1,11 @@
 """
-Fig. 7 — Cuantificación regional de las atribuciones (R1-5b, R1-5e) y pruebas de validez (R1-5e: aleatorización).
-(a, b) 12 regiones con mayor atribución AD − CN de pooled, con la del especialista al lado (densidad de IG por vóxel,
-       normalizada al máximo de pooled en cada trazador), atlas Harvard–Oxford (110 regiones).
-(c, d) Perfil regional completo (110 regiones) de pooled frente al especialista, con Spearman ρ.
-(e)    Resumen de validez por trazador (Spearman entre perfiles regionales): reproducibilidad entre repeticiones,
-       acuerdo pooled–especialista, plausibilidad biológica (|d de Cohen| de la SUVR AD vs CN), FDG vs florbetapir
-       dentro de pooled y prueba de aleatorización de parámetros (Adebayo et al. 2018).
+Fig. 7 — Regional quantification of the attributions (R1-5b, R1-5e) and validity checks (R1-5e: randomization).
+(a, b) 12 regions with the largest AD − CN attribution of the pooled model, next to those of the single-tracer model
+       (IG density per voxel, normalized to the pooled maximum for each tracer), Harvard–Oxford atlas (110 regions).
+(c, d) Complete regional profile (110 regions) of the pooled vs. the single-tracer model, with Spearman ρ.
+(e)    Summary of validity per tracer (Spearman correlation between regional profiles): reproducibility across
+       repetitions, pooled–single-tracer agreement, biological plausibility (|Cohen's d| of SUVR, AD vs CN), FDG vs
+       florbetapir within the pooled model, and model-parameter randomization test (Adebayo et al. 2018).
 """
 import itertools
 import os
@@ -82,7 +82,7 @@ for i, (tr, sp) in enumerate([("FDG", "fdg"), ("AV45", "amy")]):
     # scatter
     ax2 = fig.add_subplot(gmid[0, i])
     ax2.scatter(p / k, s / k, s=9, marker="o", facecolor=E.POOLED, edgecolor="#333333", lw=0.4, zorder=3)
-    for rank, c in enumerate(top[::-1][:3]):     # 0 = mayor atribución
+    for rank, c in enumerate(top[::-1][:3]):     # 0 = largest attribution
         right = p[c] / k > 0.55
         below = rank == 1
         ax2.annotate(short(reg.set_index(pd.Index(cols)).loc[c, "region"]), (p[c] / k, s[c] / k), fontsize=5.8,
@@ -97,7 +97,7 @@ for i, (tr, sp) in enumerate([("FDG", "fdg"), ("AV45", "amy")]):
     ax2.set_ylabel("Single-tracer")
     E.panel(ax2, "cd"[i], x=-0.32, y=1.02)
     ax2.set_title(E.TRACER[tr], fontweight="bold")
-    # validez
+    # validity
     rep = lambda M: np.median([spearmanr(M.loc[a], M.loc[b]).statistic for a, b in itertools.combinations(M.index, 2)])
     q = rs[rs.tracer == tr]
     a_, c_ = q[q.dx == "AD"][cols], q[q.dx == "CN"][cols]

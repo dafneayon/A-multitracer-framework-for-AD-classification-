@@ -1,7 +1,7 @@
 #!/bin/bash
-# Preprocesamiento v2.2: una tarea del array = un scan (fila del master, ordenado: AV45 0-386, FDG 387-857).
-# Ambos trazadores con la plantilla PET:   sbatch --array=0-857%40 preprocess_array.slurm
-# Experimento descartado (AV45 a plantilla AV45 del estudio):
+# Preprocessing v2.2: one array task = one scan (row of the master list, sorted: AV45 0-386, FDG 387-857).
+# Both tracers with the PET template:     sbatch --array=0-857%40 preprocess_array.slurm
+# Rejected experiment (AV45 registered to the study-specific AV45 template):
 #                                          sbatch --array=0-386%40 --export=ALL,AV45_EXP=1 preprocess_array.slurm
 #SBATCH --job-name=pet_preproc
 #SBATCH --partition=cpu2019

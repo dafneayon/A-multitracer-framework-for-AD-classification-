@@ -1,18 +1,18 @@
 """
-Consistencia del registro FDG vs AV45 en el mismo sujeto y la misma visita (respuesta a R1-7a).
+Consistency of the FDG and AV45 registrations in the same participant and visit (response to R1-7a).
 
-Idea: FDG y AV45 de una misma visita muestran la misma anatomía. Si ambos registros a la plantilla fueran
-perfectos, un punto x de la plantilla caería en el MISMO punto anatómico en las dos imágenes nativas.
-  1. Se reconstruyen las imágenes estáticas nativas (mismos pasos 1–3 del pipeline).
-  2. Registro rígido intra-sujeto AV45 -> FDG (Mattes MI): R.
-  3. Para puntos x del cerebro en la plantilla (rejilla cada 4 mm):
-       p_fdg  = T_fdg(x)        (plantilla -> FDG nativo)
-       p_av45 = T_av45(x)       (plantilla -> AV45 nativo)
-       discrepancia(x) = || R(p_fdg) - p_av45 ||   (mm)
-  4. Se reporta la discrepancia media y el percentil 95 por sujeto, para AV45 pasada 1 (plantilla PET)
-     y pasada 2 (plantilla AV45), con el mismo R. Una plantilla que reduce el error dependiente del
-     trazador/estatus debe reducir la discrepancia y su diferencia entre grupos.
-Uso: python paired_consistency.py --index N   (fila de cohort/pares_misma_visita.csv)
+Idea: FDG and AV45 scans from the same visit show the same anatomy. If both registrations to the template were
+perfect, a template point x would fall on the SAME anatomical point in the two native images.
+  1. The native static images are reconstructed (same steps 1–3 as the pipeline).
+  2. Rigid intra-subject registration AV45 -> FDG (Mattes MI): R.
+  3. For brain points x in the template (4 mm grid):
+       p_fdg  = T_fdg(x)        (template -> native FDG)
+       p_av45 = T_av45(x)       (template -> native AV45)
+       discrepancy(x) = || R(p_fdg) - p_av45 ||   (mm)
+  4. The mean discrepancy and its 95th percentile are reported per participant, for AV45 pass 1 (PET template)
+     and pass 2 (AV45 template), with the same R. A template that reduces tracer- or status-dependent error
+     should reduce the discrepancy and its difference between groups.
+Usage: python paired_consistency.py --index N   (row of cohort/pares_misma_visita.csv)
 """
 import argparse
 import glob
@@ -33,7 +33,7 @@ OUT = os.path.join(BASE, "qc", "paired_consistency")
 
 
 def make_static(tracer, subject, image_id):
-    """Pasos 1–3 del pipeline: DICOM->NIfTI, frames tardíos, corrección de movimiento y promedio."""
+    """Steps 1–3 of the pipeline: DICOM->NIfTI, late frames, motion correction and averaging."""
     import ants
     dcm_dir = os.path.realpath(os.path.join(DICOM_ROOT, tracer, subject, image_id))
     with tempfile.TemporaryDirectory() as tmp:
@@ -61,7 +61,7 @@ def xfms(root, tracer, subject, image_id):
     aff = glob.glob(os.path.join(d, "xfm_*affine.mat"))
     if not warp or not aff:
         raise RuntimeError(f"faltan transformaciones en {d}")
-    return [warp[0], aff[0]]  # mismo orden que fwdtransforms de ANTs: [Warp, Affine]
+    return [warp[0], aff[0]]  # same order as ANTs fwdtransforms: [Warp, Affine]
 
 
 def main(i):
@@ -75,7 +75,7 @@ def main(i):
     rig = ants.registration(fixed=fdg, moving=av, type_of_transform="Rigid", aff_metric="mattes",
                             random_seed=PARAMS["registration"]["random_seed"])
 
-    # puntos del cerebro en la plantilla, rejilla de 4 mm, en coordenadas físicas LPS (convención ANTs)
+    # brain points in the template, 4 mm grid, in LPS physical coordinates (ANTs convention)
     tpl = nib.load(PARAMS["template"])
     brain = nib.load(PARAMS["brain_mask"]).get_fdata() > 0
     ijk = np.argwhere(brain)
@@ -87,7 +87,7 @@ def main(i):
                                                          pr.subject, pr.image_id_fdg))
     p_fdg_in_av = ants.apply_transforms_to_points(3, p_fdg, rig["fwdtransforms"])
     res = {"subject": pr.subject, "dx": pr.dx, "dias_entre_scans": int(pr.dias), "n_puntos": len(pts)}
-    # pasada1 = plantilla PET (versión final, processed/AV45); pasada2 = plantilla AV45 (experimento descartado)
+    # pass1 = PET template (final version, processed/AV45); pass2 = AV45 template (rejected experiment)
     for tag, av_dir in [("pasada1", os.path.join(BASE, "processed", "AV45")),
                         ("pasada2", os.path.join(BASE, "experimentos", "processed_AV45_plantilla_AV45"))]:
         p_av = ants.apply_transforms_to_points(3, pts, xfms(av_dir, "", pr.subject, pr.image_id_av45))

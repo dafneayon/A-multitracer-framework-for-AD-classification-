@@ -1,11 +1,11 @@
 """
-¿El registro depende del diagnóstico o del estatus amiloide? (respuesta a R1-7a)
+Does the registration depend on the diagnosis or on the amyloid status? (response to R1-7a)
 
-Compara métricas de calidad/deformación del registro entre AD y CN, y entre A+ y A−,
-para FDG (plantilla PET) y AV45 en la pasada 1 (plantilla PET) y la pasada 2 (plantilla AV45).
-Métricas: fracción de señal dentro del cerebro, |log det J| medio de SyN, movimiento entre frames.
-Prueba de Mann–Whitney y diferencia de medianas (tamaño de efecto: correlación biserial de rangos).
-Salida: qc/registration_bias.csv
+Compares registration quality/deformation metrics between AD and CN, and between A+ and A−,
+for FDG (PET template) and AV45 in pass 1 (PET template) and pass 2 (AV45 template).
+Metrics: fraction of signal inside the brain, mean |log det J| of SyN, motion between frames.
+Mann–Whitney test and difference of medians (effect size: rank-biserial correlation).
+Output: qc/registration_bias.csv
 """
 import glob
 import json
@@ -21,7 +21,7 @@ sets = {
     "AV45 (plantilla PET, final)": os.path.join(BASE, "processed", "AV45"),
     "AV45 (plantilla AV45, descartada)": os.path.join(BASE, "experimentos", "processed_AV45_plantilla_AV45"),
 }
-status = {}  # estatus amiloide por sujeto, de la pasada 1
+status = {}  # amyloid status per participant, from pass 1
 p1 = glob.glob(os.path.join(sets["AV45 (plantilla PET, final)"], "*", "*", "preproc_log.json"))
 for f in p1:
     d = json.load(open(f))

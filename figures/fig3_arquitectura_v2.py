@@ -1,8 +1,8 @@
 """
-Fig. 3 (v2) — Arquitectura, en el estilo de los diagramas de redes 3D de la literatura (bloques como cuboides cuyo
-alto/fondo es proporcional a la resolución espacial y cuyo ancho es proporcional a los canales; entrada con imágenes
-reales). (a) Modelo propuesto (pooled). (b) Ablaciones con indicador de trazador: un solo diagrama con los tres puntos
-de entrada del trazador, en los mismos colores que las Figs. 5 y 9.
+Fig. 3 (v2) — Architecture, in the style of the 3D network diagrams of the literature (blocks drawn as cuboids whose
+height/depth is proportional to the spatial resolution and whose width is proportional to the number of channels;
+input shown with real images). (a) Proposed (pooled) model. (b) Ablations with a tracer indicator: a single diagram
+with the three entry points of the tracer, in the same colours as Figs. 5 and 9.
 """
 import os
 
@@ -36,7 +36,7 @@ def shade(c, f):
 
 
 def cuboid(ax, x, yc, w, h, color, lw=0.6, k=0.5):
-    """Cuboide con cara frontal w×h centrada en yc; profundidad = h (misma resolución en los 3 ejes)."""
+    """Cuboid with a w×h front face centred at yc; depth = h (same resolution along the 3 axes)."""
     d = h * k
     dx, dy = d * 0.7, d * 0.5
     y = yc - h / 2 - dy / 2
@@ -45,7 +45,7 @@ def cuboid(ax, x, yc, w, h, color, lw=0.6, k=0.5):
                          fc=shade(color, 1.35), ec=INK, lw=lw, zorder=3))
     ax.add_patch(Polygon([(x + w, y), (x + w + dx, y + dy), (x + w + dx, y + h + dy), (x + w, y + h)],
                          fc=shade(color, 0.85), ec=INK, lw=lw, zorder=3))
-    return x + w + dx, y, y + h + dy   # borde derecho, base, techo
+    return x + w + dx, y, y + h + dy   # right edge, bottom, top
 
 
 def box(ax, x, y, w, h, text, fc="white", ec=INK, fs=6.4, bold=False, lw=0.6, color=INK, r=0.25):
@@ -61,7 +61,7 @@ def arrow(ax, p0, p1, color=INK, lw=0.8, ms=6, ls="-", rad=0.0):
 
 
 def vector(ax, x, yc, n, h, color, label=None, cell=0.55):
-    """Vector de características como columna de celdas."""
+    """Feature vector drawn as a column of cells."""
     k = min(n, 8)
     hh = h / k
     for i in range(k):
@@ -78,7 +78,7 @@ Wc = lambda c: 0.35 + 0.28 * (np.log2(c) - 5)    # 32→0.35, 256→1.19
 
 
 def backbone(ax, x0, yc, colors, labels=True, lw=0.6, gap=2.4, sc=1.0):
-    """Dibuja los bloques 1–6; devuelve posiciones útiles."""
+    """Draws blocks 1–6; returns useful positions."""
     xs, tops, bots = [], [], []
     x = x0
     for i, (s, c) in enumerate(zip(SP, CH)):
@@ -104,7 +104,7 @@ def backbone(ax, x0, yc, colors, labels=True, lw=0.6, gap=2.4, sc=1.0):
 PAL = dict(b6="#C9C3E6", feat="#E9E4F7", head="#F2F2F2", out="#F6D6D1")
 
 fig = plt.figure(figsize=(E.W2, 8.2))
-HC = 1.95  # alto (pulgadas) del panel (c)
+HC = 1.95  # height (inches) of panel (c)
 # ============================================================== (a) pooled
 ax = fig.add_axes([0.0, (0.52 * 6.0 + HC + 0.25) / fig.get_figheight(), 1.0, 0.46 * 6.0 / fig.get_figheight()])
 ax.set_xlim(0, 70)
@@ -147,7 +147,7 @@ ax.text(x + 7.0, yc - 2.0, "AD if ≥ 0.5", ha="center", va="top", fontsize=6.0,
 ax.text(69.5, 3.0, "2.95 M parameters\nFDG and florbetapir scans\ntrained together\n(tracer-balanced mini-batches)",
         ha="right", va="bottom", fontsize=6.0, style="italic", color="#555555", linespacing=1.25)
 
-# ============================================================== (b) ablaciones
+# ============================================================== (b) ablations
 ax = fig.add_axes([0.0, (HC + 0.25) / fig.get_figheight(), 1.0, 0.50 * 6.0 / fig.get_figheight()])
 ax.set_xlim(0, 70)
 ax.set_ylim(0, 28.5)
@@ -178,7 +178,7 @@ ax.text(tid_x - 2.6, tid_y + 0.8, "FDG = 0", ha="center", va="center", fontsize=
 ax.text(tid_x + 2.6, tid_y + 0.8, "FBP = 1", ha="center", va="center", fontsize=6.2, color=FBP_C,
         fontweight="bold", zorder=7)
 
-# --- FiLM (verde)
+# --- FiLM (green)
 cF = E.FILM
 ybus = 7.4
 box(ax, 6.0, 4.6, 8.0, 2.6, "Embedding 16\n→ Linear", fc=shade(cF, 1.6), ec=cF, fs=6.0, lw=0.9)
@@ -193,7 +193,7 @@ for i in range(5):
 ax.text(1.0, 5.9, "FiLM", ha="left", va="center", fontsize=6.8, color=cF, fontweight="bold")
 ax.text(15.0, ybus + 0.6, "γ, β per block:  h′ = (1 + γ) h + β", ha="left", va="top", fontsize=6.0, color=cF)
 
-# --- Feature fusion (dorado)
+# --- Feature fusion (gold)
 cX = E.FEAT
 xcf = xf + 7.0
 ax.add_patch(plt.Circle((xcf, yc), 0.8, fc="white", ec=cX, lw=1.0, zorder=4))
@@ -208,7 +208,7 @@ box(ax, xcf + 2.0, yc - 1.7, 8.0, 3.4, "MLP\n72 → 32 → 2", fc=shade(cX, 1.6)
 arrow(ax, (xcf + 0.8, yc), (xcf + 2.0, yc), color=cX, lw=0.9, ms=5)
 ax.text(xcf + 6.0, yc + 2.1, "Feature fusion", ha="center", va="bottom", fontsize=6.8, color=cX, fontweight="bold")
 
-# --- Late fusion (gris, modelo enviado)
+# --- Late fusion (grey, submitted model)
 cL = "#6B6B6B"
 yl = 23.0
 xv0 = xf + 0.27
@@ -241,7 +241,7 @@ for yy in [yc, yl]:
 ax.text(3.0, 27.0, "Same backbone, splits and hyperparameters as (a); C = concatenation",
         ha="left", va="top", fontsize=6.0, style="italic", color="#555555", linespacing=1.25)
 
-# ============================================================== (c) comparadores
+# ============================================================== (c) comparators
 ax = fig.add_axes([0.0, 0.0, 1.0, HC / fig.get_figheight()])
 ax.set_xlim(0, 70)
 ax.set_ylim(0, 19.5)

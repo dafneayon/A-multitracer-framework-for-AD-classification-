@@ -1,5 +1,5 @@
-"""SUVR media por región (atlas HO de 110 regiones) y en la meta-ROI de FDG, sobre pet_mni_suvr.nii.gz
-(SUVR en MNI, sin suavizar ni enmascarar; referencia: pons en FDG, cerebelo completo en AV45)."""
+"""Mean SUVR per region (110-region HO atlas) and in the FDG meta-ROI, from pet_mni_suvr.nii.gz
+(SUVR in MNI space, not smoothed or masked; reference: pons for FDG, whole cerebellum for AV45)."""
 import os, numpy as np, pandas as pd, nibabel as nib
 from joblib import Parallel, delayed
 T = os.path.expanduser("~/data_v2/templates/atlas")

@@ -1,7 +1,7 @@
 #!/bin/bash
-# Un modelo, un split por tarea del array.
-# Prueba:      sbatch --array=0 --export=ALL,MODEL=late_fusion train_v2.slurm
-# Completo:    sbatch --array=0-24 --export=ALL,MODEL=<modelo>,INTENSITY=suvr train_v2.slurm
+# One model, one split per array task.
+# Test:        sbatch --array=0 --export=ALL,MODEL=late_fusion train_v2.slurm
+# Full run:    sbatch --array=0-24 --export=ALL,MODEL=<model>,INTENSITY=suvr train_v2.slurm
 #SBATCH --job-name=train_v2
 #SBATCH --partition=gpu-a100,gpu-l40,gpu-h100
 #SBATCH --gres=gpu:1

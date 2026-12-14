@@ -1,4 +1,4 @@
-"""Sexo, edad y peso por scan desde la cabecera DICOM (primer archivo de cada imagen)."""
+"""Sex, age and weight per scan from the DICOM header (first file of each image)."""
 import glob, os, pandas as pd, pydicom
 d = pd.read_csv("cohort/scans_master_v2.csv")
 rows = []

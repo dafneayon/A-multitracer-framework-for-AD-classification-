@@ -1,10 +1,11 @@
 """
-Intercambio del indicador de trazador en inferencia (R1-1b).
+Swapping the tracer indicator at inference (R1-1b).
 
-Para los modelos que reciben el trazador (late_fusion, feature_fusion, film), cada scan de test se evalúa dos veces
-con su modelo (el del split en que fue test): con el indicador correcto y con el contrario (FDG <-> AV45).
-Si el modelo dependiera del indicador, las predicciones cambiarían mucho. pooled sirve de control: no lo recibe.
-Se usan los 25 splits. Salidas en explain/out/: tracer_swap_scans.csv y RESUMEN_tracer_swap.md
+For the models that receive the tracer (late_fusion, feature_fusion, film), each test scan is evaluated twice
+with its model (the one of the split in which it was tested): with the correct indicator and with the opposite one
+(FDG <-> AV45). If the model depended on the indicator, the predictions would change substantially. The pooled model
+serves as a control: it does not receive the indicator.
+All 25 splits are used. Outputs in explain/out/: tracer_swap_scans.csv and RESUMEN_tracer_swap.md
 """
 import os
 import sys

@@ -1,13 +1,13 @@
 """
-Construye la plantilla AV45 propia del estudio, balanceada por estatus amiloide (no por diagnóstico).
+Builds the study-specific AV45 template, balanced by amyloid status (not by diagnosis).
 
-Entrada: salidas de la pasada 1 de AV45 (registradas a MNI152_PET_1mm) en processed_av45_pass1/.
-  1. Estatus amiloide por SUVR cortical (VOI cortical GAAIN/Centiloid, ref. cerebelo completo) >= 1.11
-  2. Excluye registros con QC bajo (fracción de señal en cerebro < percentil 5)
-  3. Toma el mismo número de positivos y negativos (al azar, semilla 42)
-  4. Promedia sus imágenes SUVR (sin máscara ni suavizado) y simetriza respecto a x = 0 mm
-  5. Guarda templates/AV45_template_v2.nii.gz (misma rejilla y espacio que MNI152_PET_1mm)
-Uso: python build_av45_template.py
+Input: outputs of AV45 pass 1 (registered to MNI152_PET_1mm) in processed_av45_pass1/.
+  1. Amyloid status from cortical SUVR (GAAIN/Centiloid cortical VOI, whole-cerebellum reference) >= 1.11
+  2. Excludes registrations with low QC (fraction of signal in the brain < 5th percentile)
+  3. Takes the same number of positive and negative scans (at random, seed 42)
+  4. Averages their SUVR images (without mask or smoothing) and symmetrizes them about x = 0 mm
+  5. Saves templates/AV45_template_v2.nii.gz (same grid and space as MNI152_PET_1mm)
+Usage: python build_av45_template.py
 """
 import glob
 import json
@@ -18,7 +18,7 @@ import pandas as pd
 import nibabel as nib
 
 BASE = os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2"))
-P1 = os.path.join(BASE, "processed", "AV45")  # AV45 con plantilla PET (versión final)
+P1 = os.path.join(BASE, "processed", "AV45")  # AV45 registered to the PET template (final version)
 OUT_T = os.path.join(BASE, "experimentos", "AV45_template_v2.nii.gz")
 SEED = 42
 
@@ -38,7 +38,7 @@ for p in sel.path:
     acc += nib.load(p).get_fdata()
 mean = acc / len(sel)
 
-# simetrizar respecto a x = 0 mm: índice i <-> índice j con x_j = -x_i
+# symmetrize about x = 0 mm: index i <-> index j with x_j = -x_i
 x0, dx = ref.affine[0, 3], ref.affine[0, 0]
 i = np.arange(ref.shape[0])
 j = np.round((-(x0 + i * dx) - x0) / dx).astype(int)
@@ -55,7 +55,7 @@ print("Composición por diagnóstico:\n", pd.crosstab(sel.dx, sel.amyloid_positi
 print("Estatus amiloide vs diagnóstico (todos los de la pasada 1):\n",
       pd.crosstab(logs.dx, logs.amyloid_positive.map({True: "A+", False: "A-"})))
 
-# QC visual
+# visual QC
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt

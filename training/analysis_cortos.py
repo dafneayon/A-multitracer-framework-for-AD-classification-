@@ -1,16 +1,17 @@
 """
-Análisis cortos pedidos por los revisores (exploratorios). Salidas en analysis/suvr/cortos/.
+Short analyses requested by the reviewers (exploratory). Outputs in analysis/suvr/cortos/.
 
-1. R1-5d: ¿"más focal" vs "más difuso" es real o efecto de la escala? Prueba de permutación a nivel REGIONAL
-   (110 regiones; los mapas por scan no se guardaron, así que no es vóxel a vóxel) sobre los AD bien clasificados:
-   (a) focalidad = coeficiente de Gini de |IG| regional normalizado por scan (invariante a la magnitud);
-   (b) perfil normalizado por región, FDG vs florbetapir, con corrección max-T (FWE).
-   Las etiquetas de trazador se permutan por SUJETO (los sujetos con ambos trazadores mantienen su dependencia).
-2. Menor 12: combinar las dos predicciones en sujetos con FDG y florbetapir de la misma visita (242 pares): AUROC por
-   sujeto de FDG solo, florbetapir solo y la media, para pooled y para los dos especialistas; IC bootstrap.
-3. R2-7: pérdida de entrenamiento vs validación en la época elegida, AUROC de validación vs test.
-4. R2-2: características por partición (train / validación / test) a lo largo de los 25 splits.
-5. R1-3a / R2-1: scans por modelo de escáner × trazador × diagnóstico.
+1. R1-5d: is "more focal" vs "more diffuse" real or an effect of the scale? Permutation test at the REGIONAL level
+   (110 regions; the per-scan maps were not saved, so it is not voxel-wise) on the correctly classified AD scans:
+   (a) focality = Gini coefficient of the regional |IG| normalized per scan (invariant to magnitude);
+   (b) normalized profile per region, FDG vs florbetapir, with max-T correction (FWE).
+   The tracer labels are permuted per PARTICIPANT (participants with both tracers keep their dependence).
+2. Minor comment 12: combining the two predictions of participants with FDG and florbetapir from the same visit
+   (242 pairs): participant-level AUROC of FDG alone, florbetapir alone and the mean, for the pooled model and for
+   the two single-tracer models; bootstrap CI.
+3. R2-7: training vs validation loss at the selected epoch, validation vs test AUROC.
+4. R2-2: characteristics per partition (train / validation / test) across the 25 splits.
+5. R1-3a / R2-1: scans per scanner model × tracer × diagnosis.
 """
 import glob
 import json
@@ -55,8 +56,8 @@ usub = np.unique(subj)
 
 
 def perm_labels():
-    """Permuta el trazador por sujeto: los sujetos con un solo trazador intercambian su etiqueta al azar con otros
-    sujetos de un solo trazador; los sujetos con ambos intercambian internamente sus dos scans con prob. 1/2."""
+    """Permutes the tracer per participant: participants with a single tracer swap their label at random with other
+    single-tracer participants; participants with both tracers swap their two scans with probability 1/2."""
     new = lab.copy()
     single = [s for s in usub if (subj == s).sum() == 1]
     idx_single = np.array([np.where(subj == s)[0][0] for s in single])
@@ -94,7 +95,7 @@ md += ["## 1. R1-5d: focalidad de las atribuciones, FDG vs florbetapir (AD bien 
 md += [f"| {r.region} | {r.dif_FDG_menos_AV45:+.4f} | {r.p_fwe:.3g} |" for r in rr.head(12).itertuples()]
 md.append("")
 
-# ---------------------------------------------------------------- 2) menor 12
+# ---------------------------------------------------------------- 2) minor comment 12
 pairs = pd.read_csv(os.path.expanduser("~/data_v2/cohort/pares_misma_visita.csv"))
 preds, _ = A.load("suvr")
 
@@ -172,7 +173,7 @@ for (tr, p_), g2 in part.groupby(["trazador", "particion"]):
               f"{rg(g2.pct_mujer)} | {rg(g2.mmse)} |")
 md.append("")
 
-# ---------------------------------------------------------------- 5) escáneres
+# ---------------------------------------------------------------- 5) scanners
 t = df.groupby(["tracer", "fabricante", "modelo_escaner", "dx"]).size().unstack("dx", fill_value=0).reset_index()
 t.to_csv(os.path.join(OUT, "scans_por_escaner.csv"), index=False)
 md += ["## 5. Scans por modelo de escáner", "", "| Trazador | Fabricante | Modelo | AD | CN |", "|---|---|---|---|---|"]

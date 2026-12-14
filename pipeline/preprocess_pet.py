@@ -1,19 +1,19 @@
 """
-Pipeline v2 de preprocesamiento PET (FDG y florbetapir/AV45) — revisión JMI-260582.
-Todos los parámetros están en el diccionario PARAMS y se documentan en PREPROCESAMIENTO.md.
+PET preprocessing pipeline v2 (FDG and florbetapir/AV45) — revision of JMI-260582.
+All parameters are in the PARAMS dictionary and are documented in PREPROCESAMIENTO.md.
 
-Pasos (idénticos para ambos trazadores, salvo ventana temporal y región de referencia):
-  1. DICOM -> NIfTI (dcm2niix, con JSON de tiempos de frame)
-  2. Selección de frames tardíos: FDG 30 min finales (30–60 p.i.), AV45 20 min finales (50–70 p.i.)
-  3. Corrección de movimiento: registro rígido de cada frame a la media de los frames, y promedio
-  4. Registro directo PET->plantilla (ANTs): centro de masa -> rígido -> afín -> SyN, métrica MI
-  5. SUVR en espacio plantilla: voxel / media en VOI de referencia (pons FDG; cerebelo completo AV45)
-  6. Máscara de cerebro (espacio plantilla) y DESPUÉS suavizado gaussiano 6 mm FWHM (mismo orden en ambos)
-  7. QC: correlación con la plantilla, SUVR de referencia, montaje PNG
+Steps (identical for both tracers, except for the time window and the reference region):
+  1. DICOM -> NIfTI (dcm2niix, with a JSON file of frame times)
+  2. Selection of late frames: FDG last 30 min (30–60 min p.i.), AV45 last 20 min (50–70 min p.i.)
+  3. Motion correction: rigid registration of each frame to the mean of the frames, and averaging
+  4. Direct PET->template registration (ANTs): centre of mass -> rigid -> affine -> SyN, MI metric
+  5. SUVR in template space: voxel / mean in the reference VOI (pons for FDG; whole cerebellum for AV45)
+  6. Brain mask (template space) and THEN 6 mm FWHM Gaussian smoothing (same order for both tracers)
+  7. QC: correlation with the template, reference SUVR, PNG montage
 
-Uso:
-  python preprocess_pet.py --image_id I239487            # un scan del master
-  python preprocess_pet.py --index 0                     # fila 0 del master (para SLURM arrays)
+Usage:
+  python preprocess_pet.py --image_id I239487            # one scan of the master list
+  python preprocess_pet.py --index 0                     # row 0 of the master list (for SLURM arrays)
 """
 import argparse
 import glob
@@ -34,17 +34,17 @@ TPL = os.path.join(BASE, "templates")
 
 PARAMS = {
     "version": "v2.2",
-    # FDG y AV45 usan la MISMA plantilla PET. La plantilla AV45 propia del estudio se probó y se descartó:
-    # introducía error de registro dependiente del diagnóstico (ver PREPROCESAMIENTO.md). Se conserva solo
-    # como opción experimental (--av45_template_estudio) para reproducir esa comparación.
+    # FDG and AV45 use the SAME PET template. A study-specific AV45 template was tested and rejected:
+    # it introduced diagnosis-dependent registration error (see PREPROCESAMIENTO.md). It is kept only
+    # as an experimental option (--av45_template_estudio) to reproduce that comparison.
     "template": os.path.join(TPL, "MNI152_PET_1mm.nii"),
     "template_av45": os.path.join(BASE, "experimentos", "AV45_template_v2.nii.gz"),
     "cortex_voi": os.path.join(TPL, "voi_cortex_centiloid.nii.gz"),
-    "amyloid_threshold_suvr": 1.11,  # florbetapir, referencia cerebelo completo
+    "amyloid_threshold_suvr": 1.11,  # florbetapir, whole-cerebellum reference
     "brain_mask": os.path.join(TPL, "brain_mask_recuperada_de_FDG.nii.gz"),
     "ref_voi": {"FDG": os.path.join(TPL, "ref_pons_FDG.nii.gz"),
                 "AV45": os.path.join(TPL, "ref_wholecerebellum_AV45.nii.gz")},
-    # duración (s) de la ventana tardía a promediar, contada desde el final de la adquisición
+    # duration (s) of the late window to average, counted back from the end of the acquisition
     "late_window_s": {"FDG": 30 * 60, "AV45": 20 * 60},
     "motion_correction": {"type": "Rigid", "metric": "MI (Mattes)", "reference": "media de los frames seleccionados"},
     "registration": {
@@ -82,7 +82,7 @@ def dicom_to_nifti(dcm_dir, tmp):
     niis = sorted(glob.glob(os.path.join(tmp, "*.nii.gz")))
     if not niis:
         raise RuntimeError("dcm2niix no produjo NIfTI")
-    # si dcm2niix separa en varios archivos, usar el de más frames/vóxeles
+    # if dcm2niix splits the series into several files, use the one with the most frames/voxels
     nii = max(niis, key=lambda p: np.prod(nib.load(p).shape))
     js = nii.replace(".nii.gz", ".json")
     meta = json.load(open(js)) if os.path.exists(js) else {}
@@ -90,7 +90,7 @@ def dicom_to_nifti(dcm_dir, tmp):
 
 
 def select_late_frames(img4d, meta, window_s):
-    """Devuelve índices de los frames cuya suma de duración cubre los últimos `window_s` segundos."""
+    """Returns the indices of the frames whose summed duration covers the last `window_s` seconds."""
     n = img4d.shape[3] if img4d.ndim == 4 else 1
     if n == 1:
         return [0], "estática (1 frame)"
@@ -110,7 +110,7 @@ def select_late_frames(img4d, meta, window_s):
 def to_ants(arr, ref_nib):
     import ants
     img = ants.from_numpy(arr.astype(np.float32))
-    # copiar geometría desde nibabel (RAS) a ANTs (LPS)
+    # copy the geometry from nibabel (RAS) to ANTs (LPS)
     aff = ref_nib.affine
     zooms = np.sqrt((aff[:3, :3] ** 2).sum(0))
     direction = aff[:3, :3] / zooms
@@ -126,7 +126,7 @@ def process(row, av45_template_estudio=False):
     os.environ.setdefault("ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS", "4")
     os.environ["ANTS_RANDOM_SEED"] = str(PARAMS["registration"]["random_seed"])
     tracer, subject, image_id = row.tracer, row.subject, row.image_id
-    if tracer == "AV45" and av45_template_estudio:  # experimento descartado, solo para reproducirlo
+    if tracer == "AV45" and av45_template_estudio:  # rejected experiment, kept only to reproduce it
         template_path = PARAMS["template_av45"]
         out_dir, qc_dir = os.path.join(OUT_EXP, subject, image_id), QC_EXP
     else:
@@ -146,13 +146,13 @@ def process(row, av45_template_estudio=False):
         log.update(n_niftis=n_files, raw_shape=str(data.shape), raw_zooms=str(raw.header.get_zooms()),
                    manufacturer=meta.get("Manufacturer"), model=meta.get("ManufacturersModelName"))
 
-        # 2. frames tardíos
+        # 2. late frames
         idx, frame_note = select_late_frames(data, meta, PARAMS["late_window_s"][tracer])
         log["frames"] = frame_note
         geo = nib.Nifti1Image(data[..., 0] if data.ndim == 4 else data, raw.affine)
         frames = [data[..., i] for i in idx] if data.ndim == 4 else [data]
 
-        # 3. corrección de movimiento + promedio
+        # 3. motion correction + averaging
         if len(frames) > 1:
             fx = [to_ants(f, geo) for f in frames]
             mean0 = ants.from_numpy(np.mean([f.numpy() for f in fx], 0), origin=fx[0].origin,
@@ -171,11 +171,11 @@ def process(row, av45_template_estudio=False):
             static = to_ants(frames[0], geo)
             log["motion_max_trans_mm"] = 0.0
 
-        # 4. registro a la plantilla
+        # 4. registration to the template
         rp = PARAMS["registration"]
         tpl = ants.image_read(template_path)
         init = ants.affine_initializer(tpl, static, search_factor=180, radian_fraction=0.0, use_principal_axis=False,
-                                       local_search_iterations=0)  # = traslación por centro de masa
+                                       local_search_iterations=0)  # = translation from the centre of mass
         reg = ants.registration(fixed=tpl, moving=static, type_of_transform="SyN", initial_transform=init,
                                 aff_metric=rp["aff_metric"], syn_metric=rp["syn_metric"],
                                 aff_iterations=rp["aff_iterations"], aff_shrink_factors=rp["aff_shrink_factors"],
@@ -191,7 +191,7 @@ def process(row, av45_template_estudio=False):
         for k, t in enumerate(reg["fwdtransforms"]):  # [Warp, Affine]
             name = "xfm_0_warp.nii.gz" if t.endswith("Warp.nii.gz") else f"xfm_{k}_affine.mat"
             shutil.copy(t, os.path.join(out_dir, name))
-        # cuánto deforma SyN (para comparar AD vs CN y amiloide+ vs −): |log det J| medio en el cerebro
+        # how much SyN deforms (to compare AD vs CN and amyloid+ vs −): mean |log det J| in the brain
         warp = [t for t in reg["fwdtransforms"] if t.endswith("Warp.nii.gz")]
         if warp:
             jac = ants.create_jacobian_determinant_image(tpl, warp[0], do_log=True).numpy()
@@ -206,28 +206,28 @@ def process(row, av45_template_estudio=False):
     log["ref_mean_raw"] = ref_mean
     ctx = (nib.load(PARAMS["cortex_voi"]).get_fdata() > 0) & brain
     log["ctx_suvr"] = round(float(suvr[ctx].mean()), 4)
-    # comprobación del trazador por la imagen (independiente de cabeceras): sustancia blanca / corteza.
-    # FDG: corteza >> sustancia blanca (~0.6); florbetapir: sustancia blanca >= corteza (A- y A+)
+    # image-based check of the tracer (independent of the headers): white matter / cortex.
+    # FDG: cortex >> white matter (~0.6); florbetapir: white matter >= cortex (A- and A+)
     wm = nib.load(os.path.join(TPL, "roi_wm_centrum_semiovale.nii.gz")).get_fdata() > 0
     log["qc_wm_ctx_ratio"] = round(float(pet_mni[wm].mean() / max(pet_mni[ctx].mean(), 1e-6)), 3)
     if tracer == "AV45":
         log["amyloid_positive"] = bool(log["ctx_suvr"] >= PARAMS["amyloid_threshold_suvr"])
-    # SUVR sin máscara ni suavizado (insumo para construir la plantilla AV45)
+    # SUVR without mask or smoothing (input for building the AV45 template)
     nib.save(nib.Nifti1Image(suvr.astype(np.float32), tpl_nib.affine), os.path.join(out_dir, "pet_mni_suvr.nii.gz"))
 
-    # 6. máscara -> suavizado
-    sigma_vox = PARAMS["smoothing_fwhm_mm"] / (2 * np.sqrt(2 * np.log(2)))  # vóxel de 1 mm
+    # 6. mask -> smoothing
+    sigma_vox = PARAMS["smoothing_fwhm_mm"] / (2 * np.sqrt(2 * np.log(2)))  # 1 mm voxel
     final = ndimage.gaussian_filter(np.where(brain, suvr, 0).astype(np.float32), sigma=sigma_vox)
     nib.save(nib.Nifti1Image(final.astype(np.float32), tpl_nib.affine),
              os.path.join(out_dir, "pet_mni_suvr_brain_smooth.nii.gz"))
 
     # 7. QC
     T = tpl_nib.get_fdata()
-    # correlación con la plantilla: solo informativa para FDG (la plantilla tiene contraste tipo FDG;
-    # en AV45 amiloide-negativo es negativa por diseño)
+    # correlation with the template: informative only for FDG (the template has FDG-like contrast;
+    # for amyloid-negative AV45 it is negative by design)
     log["qc_corr_template"] = round(float(np.corrcoef(T[brain], pet_mni[brain])[0, 1]), 3)
-    # métrica válida para ambos trazadores: fracción de la señal de la cabeza que cae dentro de la máscara
-    # de cerebro (un registro desplazado o girado la reduce)
+    # metric valid for both tracers: fraction of the head signal that falls inside the brain
+    # mask (a shifted or rotated registration reduces it)
     head = ndimage.binary_dilation(brain, iterations=15)
     log["qc_frac_signal_in_brain"] = round(float(pet_mni[brain].sum() / max(pet_mni[head].sum(), 1e-6)), 3)
     log["qc_suvr_median_brain"] = round(float(np.median(suvr[brain])), 3)

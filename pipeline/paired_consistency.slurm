@@ -1,5 +1,5 @@
 #!/bin/bash
-# Consistencia FDG–AV45 por par de la misma visita (242 pares): sbatch --array=0-241%20 paired_consistency.slurm
+# FDG–AV45 consistency per pair from the same visit (242 pairs): sbatch --array=0-241%20 paired_consistency.slurm
 #SBATCH --job-name=paired_cons
 #SBATCH --partition=cpu2019
 #SBATCH --time=00:45:00

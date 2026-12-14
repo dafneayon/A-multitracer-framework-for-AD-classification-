@@ -1,17 +1,19 @@
 """
-Particiones a nivel de SCAN para los experimentos adicionales (no forman parte del pre-registro; exploratorios).
+SCAN-level partitions for the additional experiments (not part of the pre-registration; exploratory).
 
-1) Fabricante, dejando uno fuera (R1-7b, R2-1) -> splits_lomo.csv
-   Test = todos los scans del fabricante excluido (GE, Siemens [incluye Siemens/CTI] o Philips).
-   Entrenamiento/validación = scans de los demás fabricantes, de sujetos sin ningún scan del excluido (sin fuga de
-   sujetos). Validación = 15 % de esos sujetos, estratificada por dx. 3 semillas por fabricante -> 9 splits.
+1) Leave-one-manufacturer-out (R1-7b, R2-1) -> splits_lomo.csv
+   Test = all scans of the excluded manufacturer (GE, Siemens [includes Siemens/CTI] or Philips).
+   Training/validation = scans of the other manufacturers, from participants without any scan of the excluded one
+   (no participant leakage). Validation = 15% of those participants, stratified by dx. 3 seeds per manufacturer
+   -> 9 splits.
 
-2) Curva de aprendizaje (R1-4b) -> splits_lc.csv
-   Sobre la repetición 0 de splits_v2 (5 folds). Se reduce el ENTRENAMIENTO de un trazador T al 10, 25 o 50 % de
-   sus sujetos (estratificado por dx, subconjuntos anidados: 10 ⊂ 25 ⊂ 50); el otro trazador queda completo.
-   Validación y test sin cambios. Se compara el especialista de T (fdg o amy) con pooled -> 6 configs × 5 folds.
+2) Learning curve (R1-4b) -> splits_lc.csv
+   On repetition 0 of splits_v2 (5 folds). The TRAINING set of one tracer T is reduced to 10, 25 or 50% of its
+   participants (stratified by dx, nested subsets: 10 ⊂ 25 ⊂ 50); the other tracer is kept complete.
+   Validation and test sets are unchanged. The single-tracer model of T (fdg or amy) is compared with the pooled
+   model -> 6 configurations × 5 folds.
 
-Columnas: split_id, config, image_id, partition, repeat, fold. Los scans que no aparecen no se usan.
+Columns: split_id, config, image_id, partition, repeat, fold. Scans that do not appear are not used.
 """
 import os
 
@@ -44,19 +46,19 @@ for fab in ["GE", "Siemens", "Philips"]:
 lomo = pd.DataFrame(rows, columns=["split_id", "config", "image_id", "partition", "repeat", "fold"])
 lomo.to_csv(os.path.join(B, "splits_lomo.csv"), index=False)
 
-# ---------------------------------------------------------------- 2) curva de aprendizaje
+# ---------------------------------------------------------------- 2) learning curve
 rows, sid = [], 0
 for tracer in ["FDG", "AV45"]:
     for frac in [0.10, 0.25, 0.50]:
         for fold in range(5):
-            sp = sv2[sv2.split_id == fold]  # repetición 0
+            sp = sv2[sv2.split_id == fold]  # repetition 0
             d = df.merge(sp[["subject_id", "partition", "repeat", "fold"]], on="subject_id")
             tr_T = d[(d.partition == "train") & (d.tracer == tracer)]
             subj = tr_T.groupby("subject_id").dx.first()
             keep = set()
             for dx, g in subj.groupby(subj):
-                ids = np.random.default_rng(500 + fold).permutation(np.sort(g.index.values))  # misma permutación
-                keep |= set(ids[: max(2, int(round(frac * len(ids))))])                 # -> anidados
+                ids = np.random.default_rng(500 + fold).permutation(np.sort(g.index.values))  # same permutation
+                keep |= set(ids[: max(2, int(round(frac * len(ids))))])                 # -> nested
             drop = (d.partition == "train") & (d.tracer == tracer) & ~d.subject_id.isin(keep)
             dd = d[~drop]
             rows += [(sid, f"{tracer}_{int(frac * 100):02d}", r.image_id, r.partition, r.repeat, r.fold)
@@ -65,7 +67,7 @@ for tracer in ["FDG", "AV45"]:
 lc = pd.DataFrame(rows, columns=["split_id", "config", "image_id", "partition", "repeat", "fold"])
 lc.to_csv(os.path.join(B, "splits_lc.csv"), index=False)
 
-# ---------------------------------------------------------------- resumen
+# ---------------------------------------------------------------- summary
 m = lambda s: s.merge(df[["image_id", "tracer", "dx", "subject_id", "fab3"]], on="image_id")
 L = m(lomo)
 print("LOMO (semilla 0):")

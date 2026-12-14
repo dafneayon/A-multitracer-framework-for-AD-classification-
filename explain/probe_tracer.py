@@ -1,7 +1,7 @@
-"""Sonda lineal (R1-1d): ¿las 64 features de la CNN codifican el trazador, aunque pooled no lo reciba?
-Por split: regresión logística (validación cruzada estratificada de 5 folds dentro del conjunto de test, para no
-reutilizar datos de entrenamiento de la CNN) que predice el trazador a partir de las features. También se sondea el
-diagnóstico dentro de cada trazador como referencia."""
+"""Linear probe (R1-1d): do the 64 features of the CNN encode the tracer, even though the pooled model does not receive it?
+Per split: logistic regression (stratified 5-fold cross-validation within the test set, so that training data of the
+CNN are not reused) predicting the tracer from the features. The diagnosis within each tracer is also probed as a
+reference."""
 import glob, os, numpy as np, pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import cross_val_score, StratifiedKFold
@@ -17,7 +17,7 @@ for model in ["pooled", "late_fusion", "feature_fusion", "film"]:
         clf = make_pipeline(StandardScaler(), LogisticRegression(max_iter=5000))
         cv = StratifiedKFold(5, shuffle=True, random_state=0)
         acc = cross_val_score(clf, X, y, cv=cv, scoring="balanced_accuracy").mean()
-        # ¿cuántas dimensiones bastan? sonda con la mejor feature individual
+        # how many dimensions are enough? probe with the best single feature
         one = max(cross_val_score(make_pipeline(StandardScaler(), LogisticRegression()), X[:, [j]], y, cv=cv,
                                   scoring="balanced_accuracy").mean() for j in range(X.shape[1]))
         rows.append(dict(model=model, split=os.path.basename(os.path.dirname(f)), bacc_tracer=acc, bacc_1feat=one))

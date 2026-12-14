@@ -6,6 +6,6 @@
 #SBATCH --mem=48G
 #SBATCH --time=06:00:00
 #SBATCH --output=logs/%x_%j.out
-# activate your Python environment (see requirements.txt); conda activate venv
+# activate your Python environment (see requirements.txt)
 cd ${DATA_ROOT}/explain
 python -u explain_specialists.py && python -u explain_compare.py

@@ -1,11 +1,11 @@
 """
-Estilo común de las figuras del artículo revisado (JMI-260582).
+Common style of the figures of the revised article (JMI-260582).
 
-Conserva el estilo de la versión enviada: azul #6E9BC9 para el modelo multi-trazador (ahora pooled) y rojo #CD6975
-para los modelos de un solo trazador; DejaVu Sans; ejes sin borde superior/derecho; mapas cerebrales sobre la
-plantilla MNI152 T1 con fondo negro; paleta pastel del diagrama de arquitectura.
-Requisitos de JMI: fondo blanco, sin cuadrícula sombreada, 300–600 ppi, líneas ≥ 0.5 pt, texto ≥ 8 pt al tamaño
-final, sin número ni leyenda dentro del archivo, ≤ 3 MB, y símbolos/texturas además del color.
+Keeps the style of the submitted version: blue #6E9BC9 for the multi-tracer model (now pooled) and red #CD6975
+for the single-tracer models; DejaVu Sans; axes without top/right spines; brain maps over the MNI152 T1 template
+with a black background; pastel palette of the architecture diagram.
+JMI requirements: white background, no shaded grid, 300–600 ppi, lines ≥ 0.5 pt, text ≥ 8 pt at final size,
+no figure number or caption inside the file, ≤ 3 MB, and symbols/textures in addition to colour.
 """
 import os
 
@@ -17,11 +17,11 @@ import matplotlib.pyplot as plt  # noqa: E402
 OUT = os.path.expanduser("~/data_v2/figuras/out")
 os.makedirs(OUT, exist_ok=True)
 
-# colores de la versión enviada
-POOLED = "#6E9BC9"       # modelo multi-trazador -> pooled (modelo propuesto)
-SINGLE = "#CD6975"       # modelos de un solo trazador
+# colours of the submitted version
+POOLED = "#6E9BC9"       # multi-tracer model -> pooled (proposed model)
+SINGLE = "#CD6975"       # single-tracer models
 EDGE_P, EDGE_S = "#4F7AA8", "#A94D59"
-# modelos con indicador (ablaciones): tonos neutros/complementarios, distinguibles en gris por marcador
+# models with a tracer indicator (ablations): neutral/complementary tones, distinguishable in grey by marker
 LATE, FEAT, FILM = "#8C8C8C", "#E0A458", "#7FB48F"
 BASE_SUVR, BASE_REG = "#B9B9B9", "#5E5E5E"
 COL = {"pooled": POOLED, "fdg": SINGLE, "amy": SINGLE, "late_fusion": LATE, "feature_fusion": FEAT, "film": FILM}
@@ -29,12 +29,12 @@ MARK = {"pooled": "o", "fdg": "s", "amy": "s", "late_fusion": "^", "feature_fusi
 NAME = {"pooled": "Pooled (proposed)", "fdg": "Single-tracer", "amy": "Single-tracer", "late_fusion": "Late fusion",
         "feature_fusion": "Feature fusion", "film": "FiLM"}
 TRACER = {"FDG": "FDG", "AV45": "Florbetapir"}
-# paleta pastel del diagrama (Fig. 2 original)
+# pastel palette of the diagram (original Fig. 2)
 PASTEL = dict(input="#F6D6D1", backbone="#F3EDC8", head="#DCE3F4", mlp="#B8D2F6", conv="#EFE7B2", norm="#DCE8C8",
               relu="#D9D9D9", pool="#CFE3EC", drop="#EAD7D7", gap="#EEDCFC", flat="#C1DDF5", out="#FF8E8E",
               inp="#FFCFB1", fdg="#FF914D", amy="#1F3FA6")
 
-W1, W2 = 3.4, 7.0   # ancho de una y dos columnas (pulgadas)
+W1, W2 = 3.4, 7.0   # one- and two-column widths (inches)
 DPI = 600
 
 
@@ -49,7 +49,7 @@ def setup():
 
 
 def hgrid(ax):
-    """Líneas guía discontinuas finas, como en la Fig. 3 original (no es un fondo sombreado)."""
+    """Thin dashed guide lines, as in the original Fig. 3 (not a shaded background)."""
     ax.yaxis.grid(True, ls=(0, (4, 3)), lw=0.5, color="#BDBDBD")
     ax.set_axisbelow(True)
 
@@ -60,7 +60,7 @@ def panel(ax, letter, x=-0.12, y=1.04, color="black"):
 
 
 def save(fig, name, dpi=DPI):
-    """Guarda PDF (vectorial) y PNG; avisa si el PNG pasa de 3 MB."""
+    """Saves PDF (vector) and PNG; warns if the PNG exceeds 3 MB."""
     fig.savefig(os.path.join(OUT, f"{name}.pdf"))
     p = os.path.join(OUT, f"{name}.png")
     fig.savefig(p, dpi=dpi)
@@ -71,6 +71,6 @@ def save(fig, name, dpi=DPI):
     print(f"{name}: {mb:.2f} MB")
     plt.close(fig)
 
-# colores de identidad del trazador (solo en esquemas): naranja FDG, morado florbetapir; no chocan con los colores
-# de modelo (azul pooled, rojo single, gris/dorado/verde ablaciones)
+# tracer identity colours (diagrams only): orange FDG, purple florbetapir; they do not clash with the colours
+# of the models (blue pooled, red single-tracer, grey/gold/green ablations)
 TRACER_C = {"FDG": "#D9702B", "AV45": "#7B5EA7"}

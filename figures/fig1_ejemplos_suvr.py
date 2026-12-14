@@ -1,9 +1,9 @@
 """
-Fig. 1 — Ejemplos de imágenes SUVR preprocesadas (coronal, sagital, axial) por trazador y diagnóstico.
-Corrige: etiquetas (c) y (d) visibles (menor 6) y muestra el pipeline común (máscara → suavizado) en ambos trazadores
-(R1-7d). Casos elegidos de forma objetiva: un sujeto AD amiloide-positivo y un CN amiloide-negativo con FDG y
-florbetapir de la misma visita, el más cercano a la mediana de su grupo en la SUVR de la meta-ROI (FDG) y la SUVR
-cortical (florbetapir), ambos bien clasificados por pooled.
+Fig. 1 — Examples of preprocessed SUVR images (coronal, sagittal, axial) per tracer and diagnosis.
+Fixes: panel labels (c) and (d) visible (minor comment 6), and shows the common pipeline (mask → smoothing) for both
+tracers (R1-7d). Cases chosen objectively: an amyloid-positive AD participant and an amyloid-negative CN participant
+with FDG and florbetapir from the same visit, closest to the median of their group in the meta-ROI SUVR (FDG) and the
+cortical SUVR (florbetapir), both correctly classified by the pooled model.
 """
 import os
 
@@ -46,7 +46,7 @@ path = df.set_index("image_id").Filepath
 img0 = nib.load(path[cn[0]])
 aff = img0.affine
 inv = np.linalg.inv(aff)
-X, Y, Z = 0, -18, 14   # mm MNI (sagital levemente paramediano no: línea media; coronal posterior; axial)
+X, Y, Z = 0, -18, 14   # MNI mm (sagittal: midline rather than slightly paramedian; coronal posterior; axial)
 i, j, k = np.round(inv @ [X, Y, Z, 1])[:3].astype(int)
 
 

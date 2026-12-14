@@ -1,6 +1,6 @@
 #!/bin/bash
-# Curva de aprendizaje con épocas de pasos fijos (especialistas): una línea de tareas_lc_pasos.txt por tarea.
-# Uso: sbatch --array=0-39%6 train_lc_pasos.slurm   (las tareas ya terminadas no hacen nada)
+# Learning curve with fixed-step epochs (single-tracer models): one line of tareas_lc_pasos.txt per task.
+# Usage: sbatch --array=0-39%6 train_lc_pasos.slurm   (tasks already completed do nothing)
 #SBATCH --job-name=train_lc_pasos
 #SBATCH --partition=gpu-a100,gpu-l40,gpu-h100
 #SBATCH --gres=gpu:1

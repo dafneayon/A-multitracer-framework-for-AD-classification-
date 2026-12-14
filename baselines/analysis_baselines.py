@@ -1,7 +1,7 @@
 """
-Comparación CNN vs. baselines sin deep learning (R1-4a). Análisis EXPLORATORIO (no incluido en el pre-registro);
-usa exactamente los mismos métodos que analysis_v2 (bootstrap de sujetos, DeLong, McNemar, Nadeau–Bengio).
-Salida: training/analysis/suvr/baselines/{metricas_baselines.csv, comparaciones_baselines.csv, RESUMEN_baselines.md}
+Comparison of CNNs vs. non-deep-learning baselines (R1-4a). EXPLORATORY analysis (not part of the pre-registration);
+uses exactly the same methods as analysis_v2 (participant bootstrap, DeLong, McNemar, Nadeau–Bengio).
+Output: training/analysis/suvr/baselines/{metricas_baselines.csv, comparaciones_baselines.csv, RESUMEN_baselines.md}
 """
 import glob
 import os

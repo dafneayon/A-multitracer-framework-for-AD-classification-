@@ -1,19 +1,19 @@
 """
-Verifica que cada imagen organizada en ~/data_v2/dicom corresponda a lo que dice el master,
-comparando contra (a) las cabeceras DICOM y (b) los XML de metadatos de IDA incluidos en las descargas.
+Checks that each image organized in $DATA_ROOT/dicom matches the master list,
+by comparing against (a) the DICOM headers and (b) the IDA metadata XML files included in the downloads.
 
-Chequeos por scan:
-  - sujeto:        PatientID del DICOM y subjectIdentifier del XML == subject del master
-  - Image ID:      imageUID del XML == image_id
-  - fecha:         AcquisitionDate/SeriesDate del DICOM y dateAcquired del XML == acq_date (±1 día)
-  - trazador:      radiofármaco del DICOM / XML coherente con el trazador (FDG vs florbetapir/AV45)
-  - diagnóstico:   researchGroup del XML == dx del master (grupo de entrada a ADNI)
-  - frames tardíos: la descripción de serie no contiene "early"
-  - completitud:   nº de archivos .dcm == nº de cortes × nº de frames de la cabecera
-  - geometría:     todas las cabeceras con la misma matriz (Rows × Columns)
-Salida: cohort/verificacion_metadatos.csv (una fila por scan) y resumen en pantalla.
-Uso (con el entorno venv, que tiene pydicom):
-  source ~/software/init-conda && conda activate venv && python ~/data_v2/cohort/verificar_metadatos.py
+Checks per scan:
+  - subject:       DICOM PatientID and XML subjectIdentifier == master subject
+  - Image ID:      XML imageUID == image_id
+  - date:          DICOM AcquisitionDate/SeriesDate and XML dateAcquired == acq_date (±1 day)
+  - tracer:        DICOM / XML radiopharmaceutical consistent with the tracer (FDG vs florbetapir/AV45)
+  - diagnosis:     XML researchGroup == master dx (ADNI entry group)
+  - late frames:   the series description does not contain "early"
+  - completeness:  number of .dcm files == number of slices × number of frames in the header
+  - geometry:      all headers with the same matrix (Rows × Columns)
+Output: cohort/verificacion_metadatos.csv (one row per scan) and a summary on screen.
+Usage (requires pydicom):
+  python cohort/verificar_metadatos.py
 """
 import glob
 import os
@@ -27,7 +27,7 @@ import pydicom
 BASE = os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2"))
 st = pd.read_csv(os.path.join(BASE, "cohort", "estado_descarga.csv"))
 
-# --- XML de IDA (los ADNI_<sujeto>_..._I<id>.xml con metadatos completos) ---
+# --- IDA XML files (the ADNI_<subject>_..._I<id>.xml files with complete metadata) ---
 xml_meta = {}
 for f in glob.glob(os.path.join(BASE, "raw", "**", "ADNI_*_I*.xml"), recursive=True):
     try:
@@ -69,7 +69,7 @@ def tracer_from(text):
     return None
 
 
-# Catálogo de IDA: Image IDs devueltos por búsquedas filtradas por radiofármaco (fuente de verdad del trazador)
+# IDA catalogue: Image IDs returned by searches filtered by radiopharmaceutical (ground truth for the tracer)
 catalog = {}
 M = os.path.join(BASE, "metadata")
 for iid in pd.read_csv(os.path.join(M, "fdg_idasearch_transcrito.csv")).image_id:
@@ -128,8 +128,8 @@ for _, s in st[st.organizado].iterrows():
     if dx_ and dm and abs((dx_ - dm).days) > 1:
         issues.append(f"fecha XML {dx_.date()} vs master {dm.date()}")
     avisos = []
-    # trazador: el catálogo de IDA manda; la descripción de serie lo confirma; el campo de radiofármaco
-    # de la cabecera no es fiable (varios escáneres dejan "FDG" por defecto) y solo se anota como aviso
+    # tracer: the IDA catalogue takes precedence; the series description confirms it; the radiopharmaceutical field
+    # of the header is not reliable (several scanners leave "FDG" by default) and is only reported as a warning
     cat = out["catalogo_IDA"]
     serie_tr = tracer_from(out["dcm_series"]) or tracer_from(out.get("xml_description"))
     head_tr = tracer_from(out["dcm_radiopharm"])
@@ -147,7 +147,7 @@ for _, s in st[st.organizado].iterrows():
     desc = (out["dcm_series"] + " " + str(out.get("xml_description") or "")).lower()
     if "early" in desc:
         issues.append("serie EARLY")
-    # completitud: archivos = cortes únicos × frames detectados (por tiempos), salvo DICOM multi-frame
+    # completeness: files = unique slices × detected frames (from frame times), except for multi-frame DICOM
     if out["dcm_nframes_file"] == 1 and len(files) != out["cortes_detectados"] * out["frames_detectados"]:
         issues.append(f"archivos {len(files)} != cortes {out['cortes_detectados']} × frames {out['frames_detectados']}")
     if out["dcm_slices"] and out["cortes_detectados"] != out["dcm_slices"] and out["dcm_nframes_file"] == 1:

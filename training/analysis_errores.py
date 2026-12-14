@@ -1,15 +1,16 @@
 """
-Errores, valores predictivos, umbrales y calibración por trazador (R2-4, R2-8, R1-6c). Exploratorio.
+Errors, predictive values, thresholds and calibration per tracer (R2-4, R2-8, R1-6c). Exploratory.
 
-1. R2-4: sensibilidad, especificidad, VPP, VPN y exactitud con IC 95 % (bootstrap de sujetos), con dos umbrales:
-   0.5 (el del análisis principal) y uno elegido en VALIDACIÓN por trazador y split (Youden), como sugiere R1-6c.
-2. R2-8: matriz de confusión agrupada (OOF, media por repetición) y caracterización de falsos positivos y
-   negativos de pooled: edad, sexo, MMSE, CDR-SB, estatus amiloide, diagnóstico en la visita, periodo y fabricante;
-   tasa de error por subgrupo con prueba exacta de Fisher (dentro de AD y dentro de CN).
-3. R1-6c: búsqueda de corridas fallidas (sensibilidad o especificidad < 0.30 en un split y trazador, en test o
-   validación), distribución de scores por trazador, diagramas de confiabilidad y Brier por trazador, y estabilidad
-   del umbral de validación entre splits.
-Salidas: analysis/suvr/errores/
+1. R2-4: sensitivity, specificity, PPV, NPV and accuracy with 95% CI (participant bootstrap), at two thresholds:
+   0.5 (as in the main analysis) and one selected on the VALIDATION set per tracer and split (Youden), as suggested
+   in R1-6c.
+2. R2-8: pooled confusion matrix (OOF, mean per repetition) and characterization of the false positives and
+   negatives of the pooled model: age, sex, MMSE, CDR-SB, amyloid status, diagnosis at the visit, period and
+   manufacturer; error rate per subgroup with Fisher's exact test (within AD and within CN).
+3. R1-6c: search for failed runs (sensitivity or specificity < 0.30 in a split and tracer, on the test or
+   validation set), score distribution per tracer, reliability diagrams and Brier score per tracer, and stability
+   of the validation threshold across splits.
+Outputs: analysis/suvr/errores/
 """
 import glob
 import os
@@ -46,7 +47,7 @@ def youden(y, p):
     return float(np.clip(thr[np.argmax(tpr - fpr)], 0, 1))
 
 
-# umbral de validación por modelo, split y trazador
+# validation threshold per model, split and tracer
 thr_rows = []
 for m, p in allp.items():
     for (s, tr), q in p[p.partition == "val"].groupby(["split", "tracer"]):
@@ -55,7 +56,7 @@ thr = pd.DataFrame(thr_rows)
 
 
 def bin_metrics(y, H):
-    """H: scans × repeticiones de predicciones binarias; media sobre repeticiones."""
+    """H: scans × repetitions of binary predictions; mean over repetitions."""
     out = {k: [] for k in ["sens", "spec", "vpp", "vpn", "acc"]}
     for r in range(H.shape[1]):
         h = H[:, r]
@@ -97,7 +98,7 @@ met.to_csv(os.path.join(OUT, "metricas_vpp_vpn_umbral.csv"), index=False)
 conf = pd.DataFrame(conf)
 conf.to_csv(os.path.join(OUT, "matriz_confusion.csv"), index=False)
 
-# ---------------------------------------------------------------- 2) R2-8 errores de pooled
+# ---------------------------------------------------------------- 2) R2-8 errors of the pooled model
 te = allp["pooled"][allp["pooled"].partition == "test"].copy()
 te["pred"] = (te.prob_ad >= 0.5).astype(int)
 te["error"] = (te.pred != te.class_label).astype(int)
@@ -166,7 +167,7 @@ fallos = per[(per.sens < .3) | (per.spec < .3)]
 fallos.to_csv(os.path.join(OUT, "corridas_fallidas.csv"), index=False)
 thr_stats = thr.groupby(["modelo", "tracer"]).umbral_val.describe()[["50%", "min", "max"]].reset_index()
 
-# figuras: scores por trazador y diagramas de confiabilidad
+# figures: scores per tracer and reliability diagrams
 fig, ax = plt.subplots(2, 3, figsize=(13, 7), sharex=True)
 for i, tr in enumerate(["FDG", "AV45"]):
     for j, m in enumerate(["pooled", "late_fusion", "fdg" if tr == "FDG" else "amy"]):
@@ -201,7 +202,7 @@ plt.tight_layout()
 plt.savefig(os.path.join(OUT, "diagramas_confiabilidad.png"), dpi=150, facecolor="white")
 plt.close()
 
-# ---------------------------------------------------------------- resumen
+# ---------------------------------------------------------------- summary
 f3 = lambda r, k: f"{r[k]:.3f} [{r[k + '_lo']:.3f}, {r[k + '_hi']:.3f}]"
 md = ["# Errores, valores predictivos, umbrales y calibración (R2-4, R2-8, R1-6c)", "",
       "## 1. Métricas en el punto de operación (media de 5 repeticiones; IC 95 % bootstrap de sujetos)", "",

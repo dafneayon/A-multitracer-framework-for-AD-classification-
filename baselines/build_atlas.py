@@ -1,11 +1,11 @@
 """
-Atlas regional para los baselines (R1-4a) y la explicabilidad (R1-5), en la rejilla de la plantilla PET (200×215×180).
-- Harvard–Oxford cortical (maxprob thr25, 1 mm, separado por hemisferio): 96 regiones.
-- Harvard–Oxford subcortical: 14 regiones de sustancia gris (tálamo, caudado, putamen, pálido, hipocampo, amígdala,
-  accumbens, ×2). Se excluyen sustancia blanca, corteza global, ventrículos y tronco.
-- meta-ROI de FDG aproximada a Landau et al. (2011): giro angular, cíngulo posterior y temporal inferior
-  (división posterior y parte temporooccipital), bilateral, construida con regiones de Harvard–Oxford.
-Todo se remuestrea por vecino más cercano y se restringe a la máscara cerebral usada en el preprocesamiento.
+Regional atlas for the baselines (R1-4a) and the explainability analysis (R1-5), on the PET template grid (200×215×180).
+- Harvard–Oxford cortical (maxprob thr25, 1 mm, split by hemisphere): 96 regions.
+- Harvard–Oxford subcortical: 14 grey-matter regions (thalamus, caudate, putamen, pallidum, hippocampus, amygdala,
+  accumbens, ×2). White matter, whole cortex, ventricles and brainstem are excluded.
+- FDG meta-ROI approximating Landau et al. (2011): angular gyrus, posterior cingulate and inferior temporal gyrus
+  (posterior division and temporooccipital part), bilateral, built from Harvard–Oxford regions.
+Everything is resampled with nearest-neighbour interpolation and restricted to the brain mask used in preprocessing.
 """
 import os
 import nibabel as nib

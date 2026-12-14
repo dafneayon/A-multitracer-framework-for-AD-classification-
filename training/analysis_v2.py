@@ -1,14 +1,14 @@
 """
-Análisis estadístico pre-registrado (PREREGISTRO_ANALISIS.md). Lee las predicciones de runs/<modelo>_<int>/split*/
-y produce, en analysis/:
-  metricas_modelos.csv         métricas por modelo y trazador (media de repeticiones + IC 95 % bootstrap)
-  comparaciones.csv            todas las comparaciones: ΔAUROC, IC 95 %, no inferioridad (−0.05), TOST,
-                               DeLong, McNemar, Nadeau–Bengio, Δexactitud
-  subgrupos.csv                métricas por periodo, fabricante y estatus amiloide
-  calibracion.csv              curvas de confiabilidad (10 bins)
-  RESUMEN.md                   tablas legibles
-Solo usa modelos con las 25 particiones completas (los incompletos se listan y se omiten).
-Uso: python analysis_v2.py [--intensity suvr] [--boot 2000]
+Pre-registered statistical analysis (PREREGISTRO_ANALISIS.md). Reads the predictions in runs/<model>_<int>/split*/
+and writes, in analysis/:
+  metricas_modelos.csv         metrics per model and tracer (mean over repetitions + 95% bootstrap CI)
+  comparaciones.csv            all comparisons: ΔAUROC, 95% CI, non-inferiority (−0.05), TOST,
+                               DeLong, McNemar, Nadeau–Bengio, Δaccuracy
+  subgrupos.csv                metrics per period, manufacturer and amyloid status
+  calibracion.csv              reliability curves (10 bins)
+  RESUMEN.md                   readable tables
+Only models with all 25 splits completed are used (incomplete ones are listed and skipped).
+Usage: python analysis_v2.py [--intensity suvr] [--boot 2000]
 """
 import argparse
 import glob
@@ -23,12 +23,12 @@ from sklearn.metrics import roc_auc_score
 
 BASE = os.environ.get("ANALYSIS_BASE", os.path.join(os.environ.get("DATA_ROOT", os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2"))), "training"))
 MARGIN, SEED, N_SPLITS, N_REP = -0.05, 2026, 25, 5
-warnings.filterwarnings("ignore", message="Mean of empty slice")  # subgrupos con una sola clase
+warnings.filterwarnings("ignore", message="Mean of empty slice")  # subgroups with a single class
 SINGLE = {"FDG": "fdg", "AV45": "amy"}
 JOINT = ["late_fusion", "pooled", "feature_fusion", "film"]
 
 
-# ---------------------------------------------------------------- carga
+# ---------------------------------------------------------------- loading
 def load(intensity):
     preds, summ = {}, {}
     for d in sorted(glob.glob(os.path.join(BASE, "runs", f"*_{intensity}"))):
@@ -44,13 +44,13 @@ def load(intensity):
 
 
 def oof_matrix(p):
-    """scans × repeticiones con prob_ad OOF (cada scan aparece una vez en test por repetición)."""
+    """scans × repetitions with OOF prob_ad (each scan appears once in the test set per repetition)."""
     m = p.pivot_table(index="image_id", columns="repeat", values="prob_ad")
     assert m.shape[1] == N_REP and not m.isna().any().any(), "OOF incompleto"
     return m
 
 
-# ---------------------------------------------------------------- métricas
+# ---------------------------------------------------------------- metrics
 def auc(y, p):
     return roc_auc_score(y, p) if len(np.unique(y)) == 2 else np.nan
 
@@ -67,7 +67,7 @@ def ece(y, p, bins=10):
 
 
 def rep_metrics(y, M):
-    """Métricas promediadas sobre repeticiones (columnas de M)."""
+    """Metrics averaged over repetitions (columns of M)."""
     out = {k: [] for k in ["auroc", "acc", "sens", "spec", "brier", "ece"]}
     for r in range(M.shape[1]):
         p = M[:, r]
@@ -79,9 +79,9 @@ def rep_metrics(y, M):
     return {k: float(np.nanmean(v)) for k, v in out.items()}
 
 
-# ---------------------------------------------------------------- bootstrap por sujeto
+# ---------------------------------------------------------------- participant bootstrap
 def boot_indices(subjects, n_boot, rng):
-    """Réplicas de índices de filas remuestreando sujetos (con todos sus scans)."""
+    """Replicates of row indices obtained by resampling participants (with all their scans)."""
     uniq, inv = np.unique(subjects, return_inverse=True)
     rows_by_subj = [np.where(inv == i)[0] for i in range(len(uniq))]
     for _ in range(n_boot):
@@ -94,7 +94,7 @@ def ci(a):
     return np.percentile(a, [2.5, 97.5]) if len(a) else (np.nan, np.nan)
 
 
-# ---------------------------------------------------------------- DeLong (Sun & Xu 2014) y McNemar
+# ---------------------------------------------------------------- DeLong (Sun & Xu 2014) and McNemar
 def _midrank(x):
     j = np.argsort(x)
     z = x[j]
@@ -142,7 +142,7 @@ def nadeau_bengio(d, n_test, n_train):
     return t, 2 * stats.t.sf(abs(t), J - 1)
 
 
-# ---------------------------------------------------------------- comparación
+# ---------------------------------------------------------------- comparison
 def compare(a, b, tracer, preds, n_boot, rng):
     pa, pb = preds[a], preds[b]
     pa, pb = pa[pa.tracer == tracer], pb[pb.tracer == tracer]
@@ -166,7 +166,7 @@ def compare(a, b, tracer, preds, n_boot, rng):
     dl, p_delong = delong_paired(y, A.mean(1), B.mean(1))
     b_, c_, p_mcn = mcnemar(y, A.mean(1), B.mean(1))
 
-    # Nadeau–Bengio sobre las 25 diferencias por split
+    # Nadeau–Bengio on the 25 split-level differences
     per = []
     for s in range(N_SPLITS):
         sa, sb = pa[pa.repeat * 5 + pa.fold == s], pb[pb.repeat * 5 + pb.fold == s]
@@ -245,13 +245,13 @@ def main(a):
     mt.to_csv(os.path.join(out, "metricas_modelos.csv"), index=False)
 
     comps = []
-    for jm in JOINT:  # primarias (late_fusion) y secundarias (resto) frente a un trazador
+    for jm in JOINT:  # primary (late_fusion) and secondary (others) comparisons against a single-tracer model
         for tr, sm in SINGLE.items():
             if jm in preds and sm in preds:
                 c = compare(jm, sm, tr, preds, a.boot, rng)
                 c["tipo"] = "primaria" if jm == "late_fusion" else "secundaria"
                 comps.append(c)
-    for jm in ["late_fusion", "feature_fusion", "film"]:  # ablación del indicador de trazador (R1-1a)
+    for jm in ["late_fusion", "feature_fusion", "film"]:  # ablation of the tracer indicator (R1-1a)
         for tr in SINGLE:
             if jm in preds and "pooled" in preds:
                 c = compare(jm, "pooled", tr, preds, a.boot, rng)

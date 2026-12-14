@@ -1,7 +1,7 @@
 """
-Fig. 2 (v2) — (a) Diagrama de flujo de la cohorte en formato STARD (columna principal, cajas blancas, cambios de la
-revisión como caja lateral, color solo para identificar el trazador). (b) Pipeline de preprocesamiento como tira de
-imágenes reales del mismo participante CN de la Fig. 1 (corte sagital medio), una fila por trazador.
+Fig. 2 (v2) — (a) Participant flow diagram in STARD format (main column, white boxes, colour used only to identify
+the tracer). (b) Preprocessing pipeline as a strip of real images of the same CN participant as in Fig. 1
+(mid-sagittal slice), one row per tracer.
 """
 import os
 
@@ -16,7 +16,7 @@ import estilo as E
 
 E.setup()
 D = os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2"))
-NAT = os.path.join(D, "figuras", "datos_nativos")   # dcm2niix de dicom/<tr>/019_S_4835/<id> (paso 1)
+NAT = os.path.join(D, "figuras", "datos_nativos")   # dcm2niix of dicom/<tr>/019_S_4835/<id> (step 1)
 INK, GR = "#333333", "#6B6B6B"
 FDG_C, FBP_C = E.TRACER_C["FDG"], E.TRACER_C["AV45"]
 
@@ -50,7 +50,7 @@ ax.set_xlim(0, 100)
 ax.set_ylim(0, 68)
 ax.axis("off")
 E.panel(ax, "a", x=0.0, y=0.985)
-X0, W = 14, 54            # columna principal
+X0, W = 14, 54            # main column
 box(ax, X0, 49.0, W, 13.0, "ADNI Image and Data Archive",
     "Participants with an AD or CN baseline diagnosis and FDG and/or\nflorbetapir PET; most recent scan per participant and tracer;\nlate-frame series (FDG 30–60 min, florbetapir 50–70 min)")
 arrow(ax, (X0 + W / 2, 49.0), (X0 + W / 2, 40.5))
@@ -95,7 +95,7 @@ def sag_mni(path, x=xmid):
 
 
 def square(a, fill=np.nan):
-    """Rellena a cuadrado (fondo negro) para que todas las miniaturas tengan el mismo tamaño."""
+    """Pads to a square (black background) so that all thumbnails have the same size."""
     h, w = a.shape
     n = max(h, w)
     out = np.full((n, n), fill, dtype=float)

@@ -1,20 +1,20 @@
 """
-Explicabilidad del modelo propuesto (pooled) (R1-5).
+Explainability of the proposed (pooled) model (R1-5).
 
-Método: Integrated Gradients (Sundararajan et al., 2017; Captum), 32 pasos, objetivo = log-odds de AD
-(logit_AD − logit_CN). Referencia = imagen media de los CN del conjunto de ENTRENAMIENTO de ese split y del mismo
-trazador. (Una referencia de ceros no sirve aquí: la InstanceNorm hace la red casi invariante a la escala de la
-entrada, así que f(αx) ≈ f(x) y las atribuciones se cancelan.) Por completitud, la suma de IG de un scan es
-f(x) − f(referencia): cuánto más "AD" es ese scan que un control típico; se guarda el error de convergencia. Cada scan se explica con el modelo en el que estuvo en TEST
-(nunca con un modelo que lo vio en entrenamiento). Se usan las 5 repeticiones: cada scan obtiene 5 mapas de 5 modelos
-independientes, lo que permite medir la reproducibilidad.
+Method: Integrated Gradients (Sundararajan et al., 2017; Captum), 32 steps, target = AD log-odds
+(logit_AD − logit_CN). Reference = mean image of the CN scans of the TRAINING set of that split and of the same
+tracer. (A zero reference is not useful here: InstanceNorm makes the network almost invariant to the scale of the
+input, so f(αx) ≈ f(x) and the attributions cancel out.) By completeness, the sum of the IG of a scan is
+f(x) − f(reference): how much more "AD" the scan is than a typical control; the convergence error is stored. Each scan
+is explained with the model in which it was in the TEST set (never with a model that saw it during training). All
+5 repetitions are used: each scan receives 5 maps from 5 independent models, which allows reproducibility to be measured.
 
-Salidas (explain/out/):
-  regional_ig.csv           por scan y repetición: suma de IG en cada una de las 110 regiones (atlas HO) + total
-  maps/ig_<tr>_<dx>_rep<r>.npy   suma de mapas IG (128³) por trazador × dx × repetición, y n
-  sanity_randomization.csv  prueba de aleatorización de parámetros (Adebayo et al., 2018) en el split 0: correlación
-                            de Spearman entre perfiles regionales del modelo entrenado y de uno con pesos aleatorios
-Uso: python explain_pooled.py [--repeats 0 1 2 3 4] [--steps 32]
+Outputs (explain/out/):
+  regional_ig.csv           per scan and repetition: sum of IG in each of the 110 regions (HO atlas) + total
+  maps/ig_<tr>_<dx>_rep<r>.npy   sum of IG maps (128³) per tracer × dx × repetition, and n
+  sanity_randomization.csv  model-parameter randomization test (Adebayo et al., 2018) in split 0: Spearman
+                            correlation between the regional profiles of the trained model and of a model with random weights
+Usage: python explain_pooled.py [--repeats 0 1 2 3 4] [--steps 32]
 """
 import argparse
 import os
@@ -38,7 +38,7 @@ dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
 def atlas_128():
-    """Etiquetas del atlas en la rejilla 128³ de la CNN (vecino más cercano, mismos centros que Resized)."""
+    """Atlas labels on the 128³ grid of the CNN (nearest neighbour, same centres as Resized)."""
     lab = nib.load(os.path.join(ATL, "atlas_HO_110.nii.gz")).get_fdata().astype(np.int16)
     idx = [np.clip(((np.arange(128) + 0.5) * s / 128).astype(int), 0, s - 1) for s in lab.shape]
     return lab[np.ix_(*idx)]
@@ -82,7 +82,7 @@ def attribute(model, ids, vols, tracers, base, steps, lab, n_reg):
 
 
 def load_all(df):
-    """Todos los volúmenes ya transformados (SUVR/2.5, 128³) en memoria (~7 GB)."""
+    """All volumes already transformed (SUVR/2.5, 128³) in memory (~7 GB)."""
     tf = T.make_transforms("suvr")
     return {i: tf({"img": r.Filepath})["img"].float() for i, r in df.iterrows()}
 
@@ -126,7 +126,7 @@ def main(a):
             np.save(os.path.join(OUT, "maps", f"ig_{tr}_{dx}_rep{r}.npy"), (m / n).astype(np.float32))
         pd.DataFrame(all_rows).to_csv(os.path.join(OUT, "regional_ig.csv"), index=False)
 
-    # prueba de aleatorización de parámetros (split 0, 40 scans por trazador)
+    # model-parameter randomization test (split 0, 40 scans per tracer)
     pr = pd.read_csv(os.path.join(TR, "runs", "pooled_suvr", "split00", "predictions.csv"))
     te = pr[pr.partition == "test"].groupby("tracer").head(40).set_index("image_id")
     base = references(0, df, vols)

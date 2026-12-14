@@ -1,19 +1,19 @@
 """
-Organiza los DICOM descargados de IDA según la lista maestra (scans_master_v2.csv).
+Organizes the DICOM files downloaded from IDA according to the master list (scans_master_v2.csv).
 
-- Busca todas las carpetas I<id> bajo ~/data_v2/raw (en cualquier subcarpeta: "ADNI 4", "ADNI 6", ...).
-- Una imagen se acepta solo si: su Image ID está en el master, tiene >=1 .dcm,
-  ningún .dcm pesa 0 bytes y los .dcm tienen la firma DICOM ("DICM").
-- Si el mismo Image ID aparece en varias carpetas (descargas repetidas), se usa la copia
-  completa con más archivos; las demás se reportan como duplicadas.
-- Imágenes que no están en el master (otras visitas del mismo sujeto, frames early, etc.)
-  NO se usan: se listan en imagenes_no_usadas.csv.
-- Crea enlaces simbólicos (no copia, no borra nada):
-      ~/data_v2/dicom/<TRACER>/<SUJETO>/<IMAGE_ID>  ->  carpeta original en raw/
-  Así cada sujeto queda con exactamente una imagen por trazador.
+- Finds all I<id> folders under $DATA_ROOT/raw (in any subfolder: "ADNI 4", "ADNI 6", ...).
+- An image is accepted only if its Image ID is in the master list, it has >= 1 .dcm file,
+  no .dcm file is 0 bytes and the .dcm files carry the DICOM signature ("DICM").
+- If the same Image ID appears in several folders (repeated downloads), the complete copy
+  with the most files is used; the others are reported as duplicates.
+- Images that are not in the master list (other visits of the same participant, early frames, etc.)
+  are NOT used: they are listed in imagenes_no_usadas.csv.
+- Creates symbolic links (nothing is copied or deleted):
+      $DATA_ROOT/dicom/<TRACER>/<SUBJECT>/<IMAGE_ID>  ->  original folder in raw/
+  so that each participant has exactly one image per tracer.
 
-Es idempotente: se puede volver a correr cada vez que se suban más datos.
-Uso: python3 ~/data_v2/cohort/organizar_dicom.py
+Idempotent: it can be re-run whenever more data are downloaded.
+Usage: python3 cohort/organizar_dicom.py
 """
 import os
 import re
@@ -42,7 +42,7 @@ def check_folder(path):
     return len(dcm), "OK"
 
 
-# 1) inventario de todas las copias encontradas
+# 1) inventory of all copies found
 found = []
 for root, dirs, files in os.walk(RAW):
     name = os.path.basename(root)
@@ -51,22 +51,22 @@ for root, dirs, files in os.walk(RAW):
         rel = os.path.relpath(root, RAW).split(os.sep)
         subject = next((p for p in rel if re.fullmatch(r"\d{3}_S_\d+", p)), None)
         if n == 0 and status == "sin_dcm":
-            continue  # carpetas de solo-XML (metadatos), se ignoran
+            continue  # XML-only folders (metadata) are ignored
         found.append(dict(image_id=name, subject=subject, path=root, n_dcm=n, status=status,
                           descarga=rel[0], serie=rel[-3] if len(rel) >= 3 else ""))
 inv = pd.DataFrame(found, columns=["image_id", "subject", "path", "n_dcm", "status", "descarga", "serie"])
 
-# 2) elegir una copia por Image ID (completa y con más archivos)
+# 2) choose one copy per Image ID (complete and with the most files)
 inv["ok"] = inv.status.eq("OK")
 inv = inv.sort_values(["image_id", "ok", "n_dcm"], ascending=[True, False, False])
 best = inv.drop_duplicates("image_id")
 dups = inv[inv.duplicated("image_id")]
 
-# 3) separar usadas / no usadas
+# 3) split into used / not used
 used = best[best.image_id.isin(master_ids)]
 not_used = best[~best.image_id.isin(master_ids)]
 
-# 4) crear enlaces (se rehace desde cero para reflejar el estado actual)
+# 4) create links (rebuilt from scratch to reflect the current state)
 if os.path.isdir(OUT):
     shutil.rmtree(OUT)
 m = master.set_index("image_id")
@@ -81,7 +81,7 @@ for _, r in used[used.ok].iterrows():
     os.symlink(r.path, dst)
     linked.append(r.image_id)
 
-# 5) estado por scan del master
+# 5) status of each scan in the master list
 st = master.copy()
 bi = best.set_index("image_id")
 st["status"] = st.image_id.map(bi["status"]).fillna("FALTA")
