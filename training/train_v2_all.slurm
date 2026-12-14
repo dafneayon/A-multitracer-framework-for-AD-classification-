@@ -18,8 +18,8 @@ K=${SLURM_ARRAY_TASK_ID}
 MODEL=${MODELS[$((K / 25))]}
 SPLIT=$((K % 25))
 OUT=${DATA_ROOT}/training/runs/${MODEL}_${INTENSITY}/split$(printf %02d ${SPLIT})/summary.json
-echo "tarea ${K}: modelo ${MODEL}, split ${SPLIT}, intensidad ${INTENSITY}"
-if [ -f "${OUT}" ]; then echo "ya existe ${OUT}; nada que hacer"; exit 0; fi
+echo "task ${K}: model ${MODEL}, split ${SPLIT}, intensity ${INTENSITY}"
+if [ -f "${OUT}" ]; then echo "${OUT} already exists; nothing to do"; exit 0; fi
 
 # activate your Python environment (see requirements.txt)
 # conda activate <env>

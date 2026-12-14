@@ -1,9 +1,9 @@
 #!/bin/bash
-#SBATCH --job-name=analysis_errores
+#SBATCH --job-name=analysis_errors
 #SBATCH --partition=cpu2019
 #SBATCH --cpus-per-task=2
 #SBATCH --mem=16G
 #SBATCH --time=04:00:00
 #SBATCH --output=logs/%x_%j.out
 # activate your Python environment (see requirements.txt)
-cd ${DATA_ROOT}/training && python -u analysis_errores.py
+cd ${DATA_ROOT}/training && python -u analysis_errors.py

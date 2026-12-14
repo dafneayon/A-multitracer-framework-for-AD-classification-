@@ -1,5 +1,5 @@
 #!/bin/bash
-# Additional (exploratory) experiments: one line of tareas_extra.txt per array task.
+# Additional (exploratory) experiments: one line of tasks_extra.txt per array task.
 #   0–26    leave-one-manufacturer-out (pooled, fdg, amy × 3 manufacturers × 3 seeds)  -> runs_lomo/
 #   27–86   learning curve (single-tracer and pooled × 6 configurations × 5 folds)     -> runs_lc/
 #   87–161  ScaleIntensity (pooled, fdg, amy × 25 splits)                              -> runs/*_scaleintensity/
@@ -12,8 +12,8 @@
 #SBATCH --cpus-per-task=6
 #SBATCH --output=logs/%x_%A_%a.out
 #SBATCH --error=logs/%x_%A_%a.err
-ARGS=$(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" ${DATA_ROOT}/training/tareas_extra.txt)
-echo "tarea ${SLURM_ARRAY_TASK_ID}: ${ARGS}"
+ARGS=$(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" ${DATA_ROOT}/training/tasks_extra.txt)
+echo "task ${SLURM_ARRAY_TASK_ID}: ${ARGS}"
 # activate your Python environment (see requirements.txt)
 # conda activate <env>
 cd ${DATA_ROOT}/training

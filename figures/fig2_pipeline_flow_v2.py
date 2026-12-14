@@ -12,11 +12,11 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle
 from nibabel.processing import resample_from_to
 from scipy.ndimage import zoom
 
-import estilo as E
+import figstyle as E
 
 E.setup()
 D = os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2"))
-NAT = os.path.join(D, "figuras", "datos_nativos")   # dcm2niix of dicom/<tr>/019_S_4835/<id> (step 1)
+NAT = os.path.join(D, "figures", "native_data")   # dcm2niix of dicom/<tr>/019_S_4835/<id> (step 1)
 INK, GR = "#333333", "#6B6B6B"
 FDG_C, FBP_C = E.TRACER_C["FDG"], E.TRACER_C["AV45"]
 
@@ -132,7 +132,7 @@ for r, (tr, iid, col, ref, refname) in enumerate(CASES):
     mean_i = iso(mean)
     sc = crop(mean_i, mean_i)
     mean_sq = square(mean_i[sc])
-    maskm = sag_mni(os.path.join(D, "templates", "brain_mask_recuperada_de_FDG.nii.gz")) > 0.5
+    maskm = sag_mni(os.path.join(D, "templates", "brain_mask_recovered_from_FDG.nii.gz")) > 0.5
     for c in range(6):
         a = fig.add_subplot(gs[r, c])
         a.set_facecolor("black")
@@ -183,4 +183,4 @@ for r, (tr, iid, col, ref, refname) in enumerate(CASES):
                          labelpad=4)
 fig.text(0.995, 0.425, "Mid-sagittal slice of the CN participant in Fig. 1; same steps and parameters for both tracers",
          ha="right", va="top", fontsize=6.0, style="italic", color="#555555")
-E.save(fig, "Fig2_flujo_y_preprocesamiento_v2")
+E.save(fig, "Fig2_workflow_and_preprocessing_v2")

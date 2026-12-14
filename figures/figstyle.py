@@ -14,7 +14,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-OUT = os.path.expanduser("~/data_v2/figuras/out")
+OUT = os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "figures/out")
 os.makedirs(OUT, exist_ok=True)
 
 # colours of the submitted version

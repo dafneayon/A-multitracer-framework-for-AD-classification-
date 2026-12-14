@@ -16,15 +16,15 @@ import pandas as pd
 from matplotlib.lines import Line2D
 from scipy.stats import spearmanr
 
-import estilo as E
+import figstyle as E
 
 E.setup()
-X = os.path.expanduser("~/data_v2/explain/out")
+X = os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "explain/out")
 B = os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2"))
 reg = pd.read_csv(os.path.join(B, "templates/atlas/atlas_regions.csv"))
 cols = [f"r{l:03d}" for l in reg.label]
 nvox = reg.set_index("label").loc[reg.label].n_vox.values if "n_vox" in reg else None
-cmp_ = {tr: pd.read_csv(os.path.join(X, f"comparacion_regiones_{tr}.csv")) for tr in ["FDG", "AV45"]}
+cmp_ = {tr: pd.read_csv(os.path.join(X, f"region_comparison_{tr}.csv")) for tr in ["FDG", "AV45"]}
 nv = cmp_["FDG"].set_index("label").loc[reg.label].n_vox.values
 
 
@@ -126,5 +126,5 @@ ax3.xaxis.grid(True, ls=(0, (4, 3)), lw=0.5, color="#BDBDBD"); ax3.set_axisbelow
 ax3.legend(loc="center left", bbox_to_anchor=(1.0, 0.5), frameon=False, fontsize=6.8, markerscale=0.9)
 ax3.set_title("Attribution checks", fontweight="bold", fontsize=8)
 E.panel(ax3, "e", x=-0.47, y=1.02)
-E.save(fig, "Fig7_regiones_y_validez_IG")
+E.save(fig, "Fig7_IG_regions_and_validity")
 print(val, val_cross)

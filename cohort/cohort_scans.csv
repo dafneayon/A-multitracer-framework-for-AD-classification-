@@ -1,4 +1,4 @@
-image_id,subject_id,tracer,dx,year,periodo,fabricante,modelo_escaner,perfil_trazador,par_misma_visita
+image_id,subject_id,tracer,dx,year,period,manufacturer,scanner_model,tracer_profile,same_visit_pair
 I389989,002_S_4213,AV45,CN,2013,2011-2016,Philips,GEMINI TF TOF 16,both,True
 I1075223,002_S_4225,AV45,CN,2018,2017+,Philips,GEMINI TF TOF 16,both,True
 I398471,002_S_4262,AV45,CN,2013,2011-2016,Philips,GEMINI TF TOF 16,both,True

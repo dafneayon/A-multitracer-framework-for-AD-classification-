@@ -27,12 +27,12 @@ import torch
 from captum.attr import IntegratedGradients
 from scipy.stats import spearmanr
 
-sys.path.insert(0, os.path.join(os.environ.get("DATA_ROOT", os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2"))), "training"))
+sys.path.insert(0, os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "training"))
 import train_v2 as T  # noqa: E402
 
-TR = os.path.join(os.environ.get("DATA_ROOT", os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2"))), "training")
-OUT = os.path.expanduser("~/data_v2/explain/out")
-ATL = os.path.expanduser("~/data_v2/templates/atlas")
+TR = os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "training")
+OUT = os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "explain/out")
+ATL = os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "templates/atlas")
 os.makedirs(os.path.join(OUT, "maps"), exist_ok=True)
 dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -100,7 +100,7 @@ def main(a):
     lab = atlas_128()
     n_reg = int(lab.max())
     vols = load_all(df)
-    print(f"volúmenes en memoria: {len(vols)}", flush=True)
+    print(f"volumes in memory: {len(vols)}", flush=True)
     all_rows = []
     for r in a.repeats:
         sums = {}
@@ -119,8 +119,8 @@ def main(a):
                 acc[1] += 1
             all_rows += rows
             d = pd.DataFrame(rows)
-            print(f"rep {r} fold {f}: {len(rows)} scans | |delta| mediana {d.conv_delta.abs().median():.3f} | "
-                  f"suma IG vs f(x)-f(ref): r = {np.corrcoef(d.ig_total, d.logodds - d.logodds_ref)[0, 1]:.3f}",
+            print(f"rep {r} fold {f}: {len(rows)} scans | median |delta| {d.conv_delta.abs().median():.3f} | "
+                  f"IG sum vs f(x)-f(ref): r = {np.corrcoef(d.ig_total, d.logodds - d.logodds_ref)[0, 1]:.3f}",
                   flush=True)
         for (tr, dx), (m, n) in sums.items():
             np.save(os.path.join(OUT, "maps", f"ig_{tr}_{dx}_rep{r}.npy"), (m / n).astype(np.float32))

@@ -12,7 +12,7 @@ perfect, a template point x would fall on the SAME anatomical point in the two n
   4. The mean discrepancy and its 95th percentile are reported per participant, for AV45 pass 1 (PET template)
      and pass 2 (AV45 template), with the same R. A template that reduces tracer- or status-dependent error
      should reduce the discrepancy and its difference between groups.
-Usage: python paired_consistency.py --index N   (row of cohort/pares_misma_visita.csv)
+Usage: python paired_consistency.py --index N   (row of cohort/same_visit_pairs.csv)
 """
 import argparse
 import glob
@@ -60,14 +60,14 @@ def xfms(root, tracer, subject, image_id):
     warp = glob.glob(os.path.join(d, "xfm_*warp.nii.gz"))
     aff = glob.glob(os.path.join(d, "xfm_*affine.mat"))
     if not warp or not aff:
-        raise RuntimeError(f"faltan transformaciones en {d}")
+        raise RuntimeError(f"missing transforms in {d}")
     return [warp[0], aff[0]]  # same order as ANTs fwdtransforms: [Warp, Affine]
 
 
 def main(i):
     import ants
     os.environ["ANTS_RANDOM_SEED"] = str(PARAMS["registration"]["random_seed"])
-    pr = pd.read_csv(os.path.join(BASE, "cohort", "pares_misma_visita.csv")).iloc[i]
+    pr = pd.read_csv(os.path.join(BASE, "cohort", "same_visit_pairs.csv")).iloc[i]
     os.makedirs(OUT, exist_ok=True)
 
     fdg = make_static("FDG", pr.subject, pr.image_id_fdg)
@@ -86,13 +86,13 @@ def main(i):
     p_fdg = ants.apply_transforms_to_points(3, pts, xfms(os.path.join(BASE, "processed"), "FDG",
                                                          pr.subject, pr.image_id_fdg))
     p_fdg_in_av = ants.apply_transforms_to_points(3, p_fdg, rig["fwdtransforms"])
-    res = {"subject": pr.subject, "dx": pr.dx, "dias_entre_scans": int(pr.dias), "n_puntos": len(pts)}
+    res = {"subject": pr.subject, "dx": pr.dx, "days_between_scans": int(pr.days), "n_points": len(pts)}
     # pass1 = PET template (final version, processed/AV45); pass2 = AV45 template (rejected experiment)
-    for tag, av_dir in [("pasada1", os.path.join(BASE, "processed", "AV45")),
-                        ("pasada2", os.path.join(BASE, "experimentos", "processed_AV45_plantilla_AV45"))]:
+    for tag, av_dir in [("pass1", os.path.join(BASE, "processed", "AV45")),
+                        ("pass2", os.path.join(BASE, "experiments", "processed_AV45_template_AV45"))]:
         p_av = ants.apply_transforms_to_points(3, pts, xfms(av_dir, "", pr.subject, pr.image_id_av45))
         dist = np.linalg.norm(p_fdg_in_av[["x", "y", "z"]].values - p_av[["x", "y", "z"]].values, axis=1)
-        res[f"disc_media_mm_{tag}"] = round(float(dist.mean()), 3)
+        res[f"disc_mean_mm_{tag}"] = round(float(dist.mean()), 3)
         res[f"disc_p95_mm_{tag}"] = round(float(np.percentile(dist, 95)), 3)
     json.dump(res, open(os.path.join(OUT, f"{pr.subject}.json"), "w"))
     print(json.dumps(res))

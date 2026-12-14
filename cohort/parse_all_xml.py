@@ -16,5 +16,5 @@ for f in glob.glob("raw/**/*.xml", recursive=True):
     r["image_id"] = "I" + m.group(1) if m else ("I" + r["image_uid"] if r["image_uid"] else None)
     rows.append(r)
 x = pd.DataFrame(rows).drop_duplicates("image_id")
-x.to_csv("metadata/ida_xml_todos.csv", index=False)
-print(len(rows), "XML ->", len(x), "imágenes únicas")
+x.to_csv("metadata/ida_xml_all.csv", index=False)
+print(len(rows), "XML ->", len(x), "unique images")

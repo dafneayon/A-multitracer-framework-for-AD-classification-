@@ -7,7 +7,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import cross_val_score, StratifiedKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-TR = os.path.join(os.environ.get("DATA_ROOT", os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2"))), "training")
+TR = os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "training")
 df = pd.read_csv(f"{TR}/df_both_v2.csv").set_index("image_id")
 rows = []
 for model in ["pooled", "late_fusion", "feature_fusion", "film"]:
@@ -22,5 +22,5 @@ for model in ["pooled", "late_fusion", "feature_fusion", "film"]:
                                   scoring="balanced_accuracy").mean() for j in range(X.shape[1]))
         rows.append(dict(model=model, split=os.path.basename(os.path.dirname(f)), bacc_tracer=acc, bacc_1feat=one))
 r = pd.DataFrame(rows)
-r.to_csv(os.path.expanduser("~/data_v2/explain/out/probe_tracer.csv"), index=False)
+r.to_csv(os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "explain/out/probe_tracer.csv"), index=False)
 print(r.groupby("model")[["bacc_tracer", "bacc_1feat"]].agg(["mean", "min"]).round(4))

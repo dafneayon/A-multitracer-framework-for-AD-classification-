@@ -29,7 +29,7 @@ def main():
     lab = X.atlas_128()
     n_reg = int(lab.max())
     vols = X.load_all(df)
-    print("volúmenes en memoria:", len(vols), flush=True)
+    print("volumes in memory:", len(vols), flush=True)
     for model in ["fdg", "amy"]:
         rows_all = []
         for r in range(5):
@@ -41,14 +41,14 @@ def main():
                 rows, maps = X.attribute(load(model, s), te.index, vols, tracers, X.references(s, df, vols), 32, lab, n_reg)
                 for row in rows:
                     m = te.loc[row["image_id"]]
-                    row.update(modelo=model, repeat=r, split=s, tracer=m.tracer, dx=m.dx, prob_ad=m.prob_ad,
+                    row.update(model_name=model, repeat=r, split=s, tracer=m.tracer, dx=m.dx, prob_ad=m.prob_ad,
                                correct=int((m.prob_ad >= 0.5) == m.class_label))
                     acc = sums.setdefault((m.tracer, m.dx), [np.zeros((128,) * 3, np.float64), 0])
                     acc[0] += maps[row["image_id"]]
                     acc[1] += 1
                 rows_all += rows
                 d = pd.DataFrame(rows)
-                print(f"{model} rep {r} fold {f}: {len(rows)} scans | completitud r = "
+                print(f"{model} rep {r} fold {f}: {len(rows)} scans | completeness r = "
                       f"{np.corrcoef(d.ig_total, d.logodds - d.logodds_ref)[0, 1]:.3f}", flush=True)
             for (tr, dx), (m, n) in sums.items():
                 np.save(os.path.join(X.OUT, "maps", f"ig_{model}_{tr}_{dx}_rep{r}.npy"), (m / n).astype(np.float32))

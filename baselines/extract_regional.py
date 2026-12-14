@@ -2,7 +2,7 @@
 (SUVR in MNI space, not smoothed or masked; reference: pons for FDG, whole cerebellum for AV45)."""
 import os, numpy as np, pandas as pd, nibabel as nib
 from joblib import Parallel, delayed
-T = os.path.expanduser("~/data_v2/templates/atlas")
+T = os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "templates/atlas")
 lab = nib.load(f"{T}/atlas_HO_110.nii.gz").get_fdata().astype(int).ravel()
 meta = nib.load(f"{T}/metaroi_FDG_landau_aprox.nii.gz").get_fdata().ravel() > 0
 reg = pd.read_csv(f"{T}/atlas_regions.csv")
@@ -16,7 +16,7 @@ def one(r):
     d.update({f"r{l:03d}": float(s[l]) for l in reg.label})
     return d
 
-df = pd.read_csv(os.path.expanduser("~/data_v2/training/df_both_v2.csv"))
+df = pd.read_csv(os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "training/df_both_v2.csv"))
 out = Parallel(n_jobs=int(os.environ.get("SLURM_CPUS_PER_TASK", 4)))(delayed(one)(r) for r in df.itertuples())
 pd.DataFrame(out).to_csv("regional_suvr.csv", index=False)
-print("listo", len(out))
+print("done", len(out))

@@ -15,7 +15,7 @@ import os
 
 import pandas as pd
 
-ROOT = os.environ.get("DATA_ROOT", os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")))
+ROOT = os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2"))
 HERE = os.path.dirname(os.path.abspath(__file__))
 THRESHOLD = 1.11
 
@@ -30,11 +30,11 @@ for k in ["ctx_suvr", "qc_wm_ctx_ratio", "qc_frac_signal_in_brain"]:
     df[k] = [lg.get(k) for lg in logs]
 
 av = df[df.tracer == "AV45"].set_index("subject_id").ctx_suvr
-df["amyloid_positive_sujeto"] = df.subject_id.map(av >= THRESHOLD)
+df["amyloid_positive_subject"] = df.subject_id.map(av >= THRESHOLD)
 
 order = ["Filepath", "class_label", "Modality", "subject_id", "dx", "tracer", "image_id", "year",
-         "periodo", "fabricante", "modelo_escaner", "ctx_suvr", "amyloid_positive_sujeto",
-         "perfil_trazador", "par_misma_visita", "qc_wm_ctx_ratio", "qc_frac_signal_in_brain"]
+         "period", "manufacturer", "scanner_model", "ctx_suvr", "amyloid_positive_subject",
+         "tracer_profile", "same_visit_pair", "qc_wm_ctx_ratio", "qc_frac_signal_in_brain"]
 out = os.path.join(ROOT, "training", "df_both_v2.csv")
 df[order].to_csv(out, index=False)
 print(out, len(df), "scans")

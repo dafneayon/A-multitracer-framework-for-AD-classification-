@@ -3,7 +3,7 @@ Fig. 9 (new; R1-6c, R2-4, R2-8) — Calibration, stability across splits and cha
 (a, b) Reliability diagrams per tracer (test, 25 splits pooled) for all models.
 (c, d) Sensitivity per split (threshold 0.5) for all models; the failed late-fusion run is labelled.
 (e, f) Error rate of the pooled model per subgroup (Wilson 95% CI), separately for AD (false negatives) and CN (false
-positives); p from Fisher's exact / χ² test computed in analysis_errores.py.
+positives); p from Fisher's exact / χ² test computed in analysis_errors.py.
 """
 import os
 
@@ -12,14 +12,14 @@ import numpy as np
 import pandas as pd
 from matplotlib.lines import Line2D
 
-import estilo as E
+import figstyle as E
 
 E.setup()
-S = os.path.expanduser("~/data_v2/training/analysis/suvr")
-cal = pd.read_csv(os.path.join(S, "calibracion.csv"))
-per = pd.read_csv(os.path.join(S, "errores/metricas_por_split_trazador.csv"))
-per = per[per.particion == "test"]
-sub = pd.read_csv(os.path.join(S, "errores/tasa_error_subgrupos_pooled.csv"))
+S = os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "training/analysis/suvr")
+cal = pd.read_csv(os.path.join(S, "calibration.csv"))
+per = pd.read_csv(os.path.join(S, "errors/metrics_by_split_tracer.csv"))
+per = per[per.partition_name == "test"]
+sub = pd.read_csv(os.path.join(S, "errors/error_rate_subgroups_pooled.csv"))
 MODELS = ["pooled", "single", "late_fusion", "feature_fusion", "film"]
 SPEC = {"FDG": "fdg", "AV45": "amy"}
 
@@ -45,9 +45,9 @@ for i, tr in enumerate(["FDG", "AV45"]):
     ax.plot([0, 1], [0, 1], color="#555555", ls=":", lw=0.8)
     for m in MODELS[::-1]:
         k = key(m, tr)
-        c = cal[(cal.modelo == k) & (cal.trazador == tr)].sort_values("prob_media")
+        c = cal[(cal.model_name == k) & (cal.tracer_name == tr)].sort_values("prob_mean")
         main = m in ("pooled", "single")
-        ax.plot(c.prob_media, c.frac_ad, marker=E.MARK[k], color=E.COL[k], ms=4.2 if main else 3.2,
+        ax.plot(c.prob_mean, c.frac_ad, marker=E.MARK[k], color=E.COL[k], ms=4.2 if main else 3.2,
                 lw=1.2 if main else 0.7, ls="-" if m == "pooled" else ("--" if m == "single" else (0, (1, 1))),
                 mec="#333333", mew=0.4, alpha=1 if main else 0.85, zorder=3 if main else 2)
     ax.set_xlim(0, 1)
@@ -72,7 +72,7 @@ for i, tr in enumerate(["FDG", "AV45"]):
     ax = fig.add_subplot(gs[1, i])
     for j, m in enumerate(MODELS):
         k = key(m, tr)
-        q = per[(per.modelo == k) & (per.trazador == tr)]
+        q = per[(per.model_name == k) & (per.tracer_name == tr)]
         bp = ax.boxplot(q.sens, positions=[j], widths=0.55, patch_artist=True, showfliers=False,
                         medianprops=dict(color="black", lw=1.0), whis=1.5,
                         boxprops=dict(facecolor=E.COL[k], alpha=0.55, lw=0.6),
@@ -93,34 +93,34 @@ for i, tr in enumerate(["FDG", "AV45"]):
 
 # ------------------------------------------------------------------ (e, f) error of the pooled model per subgroup
 ROWS = [  # (dx, variable, groups, labels, row title)
-    ("AD", "amiloide", ["A+", "A-"], ["A+", "A−"], "AD · amyloid status"),
-    ("AD", "periodo", ["2011-2016", "2017+"], ["2011–16", "2017+"], "AD · acquisition period"),
-    ("AD", "edad_grupo", ["< 75", "≥ 75"], ["<75 y", "≥75 y"], "AD · age"),
-    ("CN", "amiloide", ["A-", "A+"], ["A−", "A+"], "CN · amyloid status"),
-    ("CN", "dx_visita_discordante", [False, True], ["CN", "MCI/dem."], "CN · diagnosis at scan visit"),
-    ("CN", "periodo", ["2011-2016", "2017+"], ["2011–16", "2017+"], "CN · acquisition period"),
-    ("CN", "edad_grupo", ["< 75", "≥ 75"], ["<75 y", "≥75 y"], "CN · age"),
+    ("AD", "amyloid_status", ["A+", "A-"], ["A+", "A−"], "AD · amyloid status"),
+    ("AD", "period", ["2011-2016", "2017+"], ["2011–16", "2017+"], "AD · acquisition period"),
+    ("AD", "age_group", ["< 75", "≥ 75"], ["<75 y", "≥75 y"], "AD · age"),
+    ("CN", "amyloid_status", ["A-", "A+"], ["A−", "A+"], "CN · amyloid status"),
+    ("CN", "dx_visit_discordant", [False, True], ["CN", "MCI/dem."], "CN · diagnosis at scan visit"),
+    ("CN", "period", ["2011-2016", "2017+"], ["2011–16", "2017+"], "CN · acquisition period"),
+    ("CN", "age_group", ["< 75", "≥ 75"], ["<75 y", "≥75 y"], "CN · age"),
 ]
-sub["grupo_s"] = sub.grupo.astype(str)
+sub["group_s"] = sub.group.astype(str)
 for i, tr in enumerate(["FDG", "AV45"]):
     ax = fig.add_subplot(gs3[0, i])
     yt, yl = [], []
     for r, (dx, var, gr, lab, title) in enumerate(ROWS):
         y0 = len(ROWS) - 1 - r
-        q = sub[(sub.trazador == tr) & (sub.dx == dx) & (sub.variable == var)]
+        q = sub[(sub.tracer_name == tr) & (sub.dx == dx) & (sub.variable == var)]
         pts = []
         for g, l, mk, off in zip(gr, lab, ["o", "o"], [0.17, -0.17]):
-            row = q[q.grupo_s == str(g)]
+            row = q[q.group_s == str(g)]
             if not len(row):
                 continue
             row = row.iloc[0]
-            lo, hi = wilson(row.errores, row.n)
+            lo, hi = wilson(row.errors, row.n)
             filled = g == gr[1]
             col = E.SINGLE if dx == "AD" else E.POOLED
             ax.plot([lo, hi], [y0 + off] * 2, color=col, lw=0.8)
-            ax.plot(row.tasa_error, y0 + off, marker="o" if filled else "o", ms=4,
+            ax.plot(row.error_rate, y0 + off, marker="o" if filled else "o", ms=4,
                     mfc=col if filled else "white", mec=col, mew=0.9)
-            ax.text(1.03, y0 + off, f"{l} ({int(row.errores)}/{int(row.n)})", fontsize=5.6, va="center", ha="left",
+            ax.text(1.03, y0 + off, f"{l} ({int(row.errors)}/{int(row.n)})", fontsize=5.6, va="center", ha="left",
                     transform=ax.get_yaxis_transform())
             pts.append(row)
         if pts:
@@ -150,4 +150,4 @@ for i, tr in enumerate(["FDG", "AV45"]):
         fig.legend(handles=hs, loc="lower center", bbox_to_anchor=(0.5, -0.005), ncol=3, frameon=False, fontsize=6.4)
 
 fig.subplots_adjust(left=0.2, right=0.9, bottom=0.07)
-E.save(fig, "Fig9_calibracion_y_errores")
+E.save(fig, "Fig9_calibration_and_errors")

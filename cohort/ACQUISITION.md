@@ -1,6 +1,6 @@
-# Parámetros de adquisición (cabecera DICOM)
+# Acquisition parameters (DICOM header)
 
-| Trazador | Fabricante | Scans | Dosis MBq | Duración total min | Frames | Vóxel xy mm | Corte mm |
+| Tracer | Manufacturer | Scans | Dose MBq | Total duration min | Frames | Voxel xy mm | Slice mm |
 |---|---|---|---|---|---|---|---|
 | AV45 | CPS | 7 | 362.6 [341.9–371.9] (n=7) | 20.0 [20.0–20.0] (n=2) | 4 | 2.0 [2.0–2.0] (n=7) | 2.0 [2.0–2.0] (n=7) |
 | AV45 | GE MEDICAL SYSTEMS | 167 | 365.4 [341.2–381.1] (n=163) | 20.0 [20.0–20.0] (n=167) | 4 | 2.0 [2.0–2.0] (n=167) | 3.3 [3.3–3.3] (n=167) |
@@ -17,7 +17,7 @@
 | FDG | Philips Medical Systems | 64 | 192.0 [183.2–198.6] (n=62) | 30.0 [30.0–30.0] (n=64) | 6 | 2.0 [2.0–2.0] (n=64) | 2.0 [2.0–2.0] (n=64) |
 | FDG | SIEMENS | 129 | 189.1 [183.1–196.5] (n=129) | 30.0 [30.0–30.0] (n=109) | 6 | 1.0 [1.0–1.0] (n=129) | 2.0 [2.0–2.0] (n=129) |
 
-## Métodos de reconstrucción más frecuentes
+## Most frequent reconstruction methods
 
 ### FDG
 

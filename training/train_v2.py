@@ -37,7 +37,7 @@ from monai.data import CacheDataset, DataLoader
 from monai.transforms import Compose, EnsureChannelFirstd, LoadImaged, Lambdad, Resized, ScaleIntensityd
 from sklearn.metrics import roc_auc_score, roc_curve
 
-BASE = os.path.join(os.environ.get("DATA_ROOT", os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2"))), "training")
+BASE = os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "training")
 HP = dict(batch_size=6, lr=1e-4, weight_decay=5e-4, max_epochs=200, patience=8, image_size=(128, 128, 128),
           suvr_divisor=2.5, embed_dim=8, head_hidden=32, head_dropout=0.5, feature_dropout=0.5,
           block_dropout=0.5, film_embed=16, seed_base=1000)
@@ -210,7 +210,7 @@ def main(a):
         df = df.merge(sp[["image_id", "partition", "repeat", "fold"]], on="image_id").reset_index(drop=True)
         out_dir = os.path.join(BASE, a.exp, f"{a.model}_{a.intensity}", config, f"split{a.split_id:02d}")
     if os.path.exists(os.path.join(out_dir, "summary.json")):
-        print(f"ya existe {out_dir}/summary.json; nada que hacer")
+        print(f"{out_dir}/summary.json already exists; nothing to do")
         return
     os.makedirs(out_dir, exist_ok=True)
 
@@ -222,7 +222,7 @@ def main(a):
                               steps_per_epoch=a.steps_per_epoch if p == "train" else None)
                for p in ["train", "val", "test"]}
     print(f"[{a.model} | split {a.split_id}] train {len(loaders['train'].dataset)} val {len(loaders['val'].dataset)} "
-          f"test {len(loaders['test'].dataset)} | caché en {time.time() - t0:.0f}s", flush=True)
+          f"test {len(loaders['test'].dataset)} | cached in {time.time() - t0:.0f}s", flush=True)
 
     model = Net(a.model).to(dev)
     n_params = sum(p.numel() for p in model.parameters())
@@ -265,8 +265,8 @@ def main(a):
             np.savez_compressed(os.path.join(out_dir, "test_features.npz"), image_id=sub.image_id.values,
                                 feats=r["feats"])
     pr = pd.concat(preds)
-    keep = ["image_id", "subject_id", "tracer", "dx", "class_label", "partition", "repeat", "fold", "periodo",
-            "fabricante", "amyloid_positive_sujeto", "logit0", "logit1", "prob_ad"]
+    keep = ["image_id", "subject_id", "tracer", "dx", "class_label", "partition", "repeat", "fold", "period",
+            "manufacturer", "amyloid_positive_subject", "logit0", "logit1", "prob_ad"]
     pr[keep].to_csv(os.path.join(out_dir, "predictions.csv"), index=False)
 
     summ = dict(model=a.model, intensity=a.intensity, split_id=a.split_id, balance_tracer=two_tracers,
@@ -294,8 +294,8 @@ if __name__ == "__main__":
                     choices=["fdg", "amy", "pooled", "late_fusion", "feature_fusion", "film"])
     ap.add_argument("--split_id", type=int, required=True)
     ap.add_argument("--intensity", default="suvr", choices=["suvr", "scaleintensity"])
-    ap.add_argument("--splits_file", default=None, help="p. ej. splits_lomo.csv o splits_lc.csv (nivel de scan)")
+    ap.add_argument("--splits_file", default=None, help="e.g. splits_lomo.csv or splits_lc.csv (scan level)")
     ap.add_argument("--steps_per_epoch", type=int, default=None,
-                    help="fija los pasos por época (paciencia y máximo de épocas pasan a contarse en esos pasos)")
-    ap.add_argument("--exp", default="runs", help="carpeta de salida para --splits_file (runs_lomo, runs_lc)")
+                    help="fixes the steps per epoch (patience and max epochs are then counted in those steps)")
+    ap.add_argument("--exp", default="runs", help="output folder for --splits_file (runs_lomo, runs_lc)")
     main(ap.parse_args())

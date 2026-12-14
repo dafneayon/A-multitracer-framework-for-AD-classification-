@@ -17,12 +17,12 @@ from scipy.stats import mannwhitneyu
 
 BASE = os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2"))
 sets = {
-    "FDG (plantilla PET)": os.path.join(BASE, "processed", "FDG"),
-    "AV45 (plantilla PET, final)": os.path.join(BASE, "processed", "AV45"),
-    "AV45 (plantilla AV45, descartada)": os.path.join(BASE, "experimentos", "processed_AV45_plantilla_AV45"),
+    "FDG (PET template)": os.path.join(BASE, "processed", "FDG"),
+    "AV45 (PET template, final)": os.path.join(BASE, "processed", "AV45"),
+    "AV45 (AV45 template, discarded)": os.path.join(BASE, "experiments", "processed_AV45_template_AV45"),
 }
 status = {}  # amyloid status per participant, from pass 1
-p1 = glob.glob(os.path.join(sets["AV45 (plantilla PET, final)"], "*", "*", "preproc_log.json"))
+p1 = glob.glob(os.path.join(sets["AV45 (PET template, final)"], "*", "*", "preproc_log.json"))
 for f in p1:
     d = json.load(open(f))
     status[d["subject"]] = "A+" if d.get("amyloid_positive") else "A-"
@@ -42,9 +42,9 @@ for name, root in sets.items():
             if len(a) < 5 or len(b) < 5:
                 continue
             u, p = mannwhitneyu(a, b)
-            rows.append(dict(conjunto=name, metrica=metric, comparacion=f"{g1} vs {g2}", n1=len(a), n2=len(b),
-                             mediana1=round(a.median(), 4), mediana2=round(b.median(), 4),
-                             efecto_rbc=round(1 - 2 * u / (len(a) * len(b)), 3), p=round(p, 4)))
+            rows.append(dict(set_name=name, metric=metric, comparison=f"{g1} vs {g2}", n1=len(a), n2=len(b),
+                             median1=round(a.median(), 4), median2=round(b.median(), 4),
+                             effect_rbc=round(1 - 2 * u / (len(a) * len(b)), 3), p=round(p, 4)))
 res = pd.DataFrame(rows)
 res.to_csv(os.path.join(BASE, "qc", "registration_bias.csv"), index=False)
 print(res.to_string(index=False))

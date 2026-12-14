@@ -8,7 +8,7 @@ pooled model (R2-8).
    same scan and repetition, vs. pooled vs. pooled in different repetitions of the same scan.
 3. Voxel-wise correlation of the AD−CN maps (within the brain).
 4. R2-8: regional profiles of the false negatives and false positives of the pooled model vs. TP and TN.
-Outputs: explain/out/RESUMEN_comparacion_especialistas.md, comparacion_regiones_<tr>.csv, mapas_pooled_vs_especialista.png
+Outputs: explain/out/SUMMARY_specialist_comparison.md, region_comparison_<tr>.csv, maps_pooled_vs_specialist.png
 """
 import itertools
 import os
@@ -21,8 +21,8 @@ from scipy.stats import spearmanr
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-E = os.path.expanduser("~/data_v2/explain/out")
-reg = pd.read_csv(os.path.expanduser("~/data_v2/templates/atlas/atlas_regions.csv"))
+E = os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "explain/out")
+reg = pd.read_csv(os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "templates/atlas/atlas_regions.csv"))
 cols = [f"r{l:03d}" for l in reg.label]
 import explain_pooled as X  # noqa: E402
 
@@ -39,7 +39,7 @@ def dens(df):
 
 
 P = dens(pd.read_csv(os.path.join(E, "regional_ig.csv")))
-md = ["# Atribuciones de pooled frente a los especialistas (R1-5e) y de los errores (R2-8)", ""]
+md = ["# Attributions of pooled vs. the specialists (R1-5e) and of the errors (R2-8)", ""]
 fig, ax = plt.subplots(2, 2, figsize=(10, 9))
 for i, (tr, sm) in enumerate(SPEC.items()):
     S = dens(pd.read_csv(os.path.join(E, f"regional_ig_{sm}.csv")))
@@ -67,43 +67,43 @@ for i, (tr, sm) in enumerate(SPEC.items()):
                         np.load(os.path.join(E, "maps", f"{prefix}_{tr}_CN_rep{r}.npy")) for r in range(5)], 0)
     mp, ms = vmap("ig"), vmap(f"ig_{sm}")
     r_vox = np.corrcoef(mp[brain], ms[brain])[0, 1]
-    top = reg.assign(pooled=pp.mean().values, especialista=ps.mean().values)
-    top["rango_pooled"] = top.pooled.rank(ascending=False).astype(int)
-    top["rango_especialista"] = top.especialista.rank(ascending=False).astype(int)
-    top.sort_values("rango_pooled").to_csv(os.path.join(E, f"comparacion_regiones_{tr}.csv"), index=False)
-    ov = len(set(top.nsmallest(10, "rango_pooled").region) & set(top.nsmallest(10, "rango_especialista").region))
+    top = reg.assign(pooled=pp.mean().values, specialist=ps.mean().values)
+    top["rank_pooled"] = top.pooled.rank(ascending=False).astype(int)
+    top["rank_specialist"] = top.specialist.rank(ascending=False).astype(int)
+    top.sort_values("rank_pooled").to_csv(os.path.join(E, f"region_comparison_{tr}.csv"), index=False)
+    ov = len(set(top.nsmallest(10, "rank_pooled").region) & set(top.nsmallest(10, "rank_specialist").region))
     md += [f"## {tr}: pooled vs {sm}", "",
-           f"- Perfil regional AD−CN (media de 5 repeticiones): Spearman **{r_mean:.2f}**; por repetición "
+           f"- Regional AD−CN profile (mean of 5 repeats): Spearman **{r_mean:.2f}**; per repeat "
            f"{np.median(r_rep):.2f} ({min(r_rep):.2f}–{max(r_rep):.2f}).",
-           f"- Referencia, reproducibilidad entre repeticiones: pooled {np.median(r_pp):.2f}, {sm} {np.median(r_ss):.2f}.",
-           f"- Por scan (mismo scan y repetición): Spearman mediana {np.median(per_scan):.2f} "
-           f"(RIC {np.percentile(per_scan, 25):.2f}–{np.percentile(per_scan, 75):.2f}); pooled consigo mismo en otra "
-           f"repetición: {np.median(same):.2f}.",
-           f"- Mapas AD−CN vóxel a vóxel (cerebro): r = {r_vox:.2f}.",
-           f"- Regiones compartidas en el top 10: {ov}/10.", "",
-           "| Región | Rango pooled | Rango especialista |", "|---|---|---|"]
-    md += [f"| {r.region} | {r.rango_pooled} | {r.rango_especialista} |" for r in top.sort_values("rango_pooled").head(10).itertuples()]
+           f"- Reference, reproducibility across repeats: pooled {np.median(r_pp):.2f}, {sm} {np.median(r_ss):.2f}.",
+           f"- Per scan (same scan and repeat): median Spearman {np.median(per_scan):.2f} "
+           f"(IQR {np.percentile(per_scan, 25):.2f}–{np.percentile(per_scan, 75):.2f}); pooled with itself in another "
+           f"repeat: {np.median(same):.2f}.",
+           f"- AD−CN maps voxel by voxel (brain): r = {r_vox:.2f}.",
+           f"- Regions shared in the top 10: {ov}/10.", "",
+           "| Region | Rank pooled | Rank specialist |", "|---|---|---|"]
+    md += [f"| {r.region} | {r.rank_pooled} | {r.rank_specialist} |" for r in top.sort_values("rank_pooled").head(10).itertuples()]
     md.append("")
     # R2-8: errors
     p2 = p.copy()
-    p2["res"] = np.select([(p2.dx == "AD") & (p2.correct == 1), p2.dx == "AD", p2.correct == 1], ["VP", "FN", "VN"], "FP")
+    p2["res"] = np.select([(p2.dx == "AD") & (p2.correct == 1), p2.dx == "AD", p2.correct == 1], ["TP", "FN", "TN"], "FP")
     g = p2.groupby("res")
     n = g.size()
     pr = g[cols].mean()
     tot = p2.groupby("res").ig_total.mean()
     ref = pp.mean()
-    md += [f"### {tr}: atribuciones de los errores de pooled (scan × repetición)", "",
-           "| Resultado | n | Suma IG media (log-odds vs CN típico) | Spearman con el perfil AD−CN |", "|---|---|---|---|"]
-    md += [f"| {k} | {n[k]} | {tot[k]:+.2f} | {spearmanr(pr.loc[k] - pr.loc['VN'], ref).statistic:.2f} |"
-           for k in ["VP", "FN", "FP", "VN"] if k in n]
-    md += ["", "(Spearman calculado sobre el perfil del grupo menos el de los VN: ¿los errores usan las mismas regiones?)", ""]
+    md += [f"### {tr}: attributions of the pooled errors (scan × repeat)", "",
+           "| Outcome | n | Mean IG sum (log-odds vs. typical CN) | Spearman with the AD−CN profile |", "|---|---|---|---|"]
+    md += [f"| {k} | {n[k]} | {tot[k]:+.2f} | {spearmanr(pr.loc[k] - pr.loc['TN'], ref).statistic:.2f} |"
+           for k in ["TP", "FN", "FP", "TN"] if k in n]
+    md += ["", "(Spearman computed on the group profile minus that of the TN: do the errors use the same regions?)", ""]
     for j, (mm, name) in enumerate([(mp, "pooled"), (ms, sm)]):
         z = 64
         v = np.percentile(np.abs(mp[brain]), 99.5)
         ax[i, j].imshow(np.rot90(mm[:, :, z]), cmap="RdBu_r", vmin=-v, vmax=v)
-        ax[i, j].set_title(f"{name} · {tr} · AD − CN (corte axial central)")
+        ax[i, j].set_title(f"{name} · {tr} · AD − CN (central axial slice)")
         ax[i, j].axis("off")
 plt.tight_layout()
-plt.savefig(os.path.join(E, "mapas_pooled_vs_especialista.png"), dpi=120, facecolor="white")
-open(os.path.join(E, "RESUMEN_comparacion_especialistas.md"), "w").write("\n".join(md) + "\n")
+plt.savefig(os.path.join(E, "maps_pooled_vs_specialist.png"), dpi=120, facecolor="white")
+open(os.path.join(E, "SUMMARY_specialist_comparison.md"), "w").write("\n".join(md) + "\n")
 print("\n".join(md))

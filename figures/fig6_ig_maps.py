@@ -16,10 +16,10 @@ from matplotlib.colors import LinearSegmentedColormap
 from nilearn import datasets, image
 from scipy.ndimage import gaussian_filter, zoom
 
-import estilo as E
+import figstyle as E
 
 E.setup()
-EX = os.path.expanduser("~/data_v2/explain/out/maps")
+EX = os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "explain/out/maps")
 B = os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2"))
 ref = nib.load(os.path.join(B, "templates/MNI152_PET_1mm.nii"))
 t1 = image.resample_to_img(datasets.load_mni152_template(resolution=1), ref, interpolation="continuous",
@@ -35,7 +35,7 @@ def amap(prefix, tr):
                  np.load(os.path.join(EX, f"{prefix}_{tr}_CN_rep{r}.npy")) for r in range(5)], 0)
     big = zoom(gaussian_filter(m, 1.0), [s / 128 for s in ref.shape], order=1) * 1e4
     big[~mask] = 0
-    nib.save(nib.Nifti1Image(big.astype(np.float32), ref.affine), os.path.join(E.OUT, f"IG_AD_menos_CN_{prefix}_{tr}.nii.gz"))
+    nib.save(nib.Nifti1Image(big.astype(np.float32), ref.affine), os.path.join(E.OUT, f"IG_AD_minus_CN_{prefix}_{tr}.nii.gz"))
     return big
 
 
@@ -82,5 +82,5 @@ for r, (lab, title, p, tr) in enumerate(rows):
                        f"{t:.2f}"])
     cax.tick_params(colors="white", labelsize=5.8, width=0.5, length=2)
     cb.set_label("AD − CN (×10⁻⁴)", color="white", fontsize=6.5, labelpad=1)
-E.save(fig, "Fig6_mapas_IG_pooled_vs_especialista")
+E.save(fig, "Fig6_IG_maps_pooled_vs_specialist")
 print({k: f"{v:.2e}" for k, v in vmax.items()})

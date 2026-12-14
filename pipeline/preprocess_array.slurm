@@ -14,6 +14,6 @@
 # activate your Python environment (see requirements.txt)
 # conda activate <env>
 export ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS=${SLURM_CPUS_PER_TASK}
-export PATH="$(dirname "$(which python)"):$PATH"   # dcm2niix del venv
+export PATH="$(dirname "$(which python)"):$PATH"   # dcm2niix from the venv
 
-python -u ${DATA_ROOT}/pipeline/preprocess_pet.py --index ${SLURM_ARRAY_TASK_ID} ${AV45_EXP:+--av45_template_estudio}
+python -u ${DATA_ROOT}/pipeline/preprocess_pet.py --index ${SLURM_ARRAY_TASK_ID} ${AV45_EXP:+--av45_template_study}

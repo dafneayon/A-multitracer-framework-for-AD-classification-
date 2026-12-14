@@ -10,12 +10,12 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from matplotlib.lines import Line2D
 
-import estilo as E
+import figstyle as E
 
 E.setup()
-A = os.path.expanduser("~/data_v2/training/analysis/suvr")
-c = pd.read_csv(os.path.join(A, "comparaciones.csv"))
-b = pd.read_csv(os.path.join(A, "baselines", "comparaciones_baselines.csv"))
+A = os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "training/analysis/suvr")
+c = pd.read_csv(os.path.join(A, "comparisons.csv"))
+b = pd.read_csv(os.path.join(A, "baselines", "comparisons_baselines.csv"))
 TR = [("FDG", "FDG"), ("AV45", "Florbetapir")]
 
 groups = [
@@ -40,11 +40,11 @@ for gi, (title, items, tab, margin) in enumerate(groups):
     for ti, (tr, trn) in enumerate(TR):
         ax = axs[gi, ti]
         for k, (m, comp, lab) in enumerate(items):
-            r = tab[(tab.comparacion == comp.format(s=spec[tr])) & (tab.trazador == tr)].iloc[0]
+            r = tab[(tab.comparison == comp.format(s=spec[tr])) & (tab.tracer_name == tr)].iloc[0]
             y = len(items) - 1 - k
-            ax.plot([r.ic95_lo, r.ic95_hi], [y, y], color=col[m], lw=1.6, solid_capstyle="butt")
+            ax.plot([r.ci95_lo, r.ci95_hi], [y, y], color=col[m], lw=1.6, solid_capstyle="butt")
             ax.plot(r.d_auroc, y, marker=mk[m], ms=5.5, mfc=col[m], mec="black", mew=0.6, ls="none")
-            txt = f"{r.d_auroc:+.3f} [{r.ic95_lo:+.3f}, {r.ic95_hi:+.3f}]".replace("-", "−")
+            txt = f"{r.d_auroc:+.3f} [{r.ci95_lo:+.3f}, {r.ci95_hi:+.3f}]".replace("-", "−")
             ax.text(1.03, y, txt, transform=ax.get_yaxis_transform(), ha="left", va="center", fontsize=6.1)
             if ti == 0:
                 ax.text(-0.02, y, lab, transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=7)

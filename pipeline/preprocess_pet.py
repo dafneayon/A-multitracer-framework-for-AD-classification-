@@ -1,6 +1,6 @@
 """
 PET preprocessing pipeline v2 (FDG and florbetapir/AV45) — revision of JMI-260582.
-All parameters are in the PARAMS dictionary and are documented in PREPROCESAMIENTO.md.
+All parameters are in the PARAMS dictionary and are documented in PREPROCESSING.md.
 
 Steps (identical for both tracers, except for the time window and the reference region):
   1. DICOM -> NIfTI (dcm2niix, with a JSON file of frame times)
@@ -35,22 +35,22 @@ TPL = os.path.join(BASE, "templates")
 PARAMS = {
     "version": "v2.2",
     # FDG and AV45 use the SAME PET template. A study-specific AV45 template was tested and rejected:
-    # it introduced diagnosis-dependent registration error (see PREPROCESAMIENTO.md). It is kept only
-    # as an experimental option (--av45_template_estudio) to reproduce that comparison.
+    # it introduced diagnosis-dependent registration error (see PREPROCESSING.md). It is kept only
+    # as an experimental option (--av45_template_study) to reproduce that comparison.
     "template": os.path.join(TPL, "MNI152_PET_1mm.nii"),
-    "template_av45": os.path.join(BASE, "experimentos", "AV45_template_v2.nii.gz"),
+    "template_av45": os.path.join(BASE, "experiments", "AV45_template_v2.nii.gz"),
     "cortex_voi": os.path.join(TPL, "voi_cortex_centiloid.nii.gz"),
     "amyloid_threshold_suvr": 1.11,  # florbetapir, whole-cerebellum reference
-    "brain_mask": os.path.join(TPL, "brain_mask_recuperada_de_FDG.nii.gz"),
+    "brain_mask": os.path.join(TPL, "brain_mask_recovered_from_FDG.nii.gz"),
     "ref_voi": {"FDG": os.path.join(TPL, "ref_pons_FDG.nii.gz"),
                 "AV45": os.path.join(TPL, "ref_wholecerebellum_AV45.nii.gz")},
     # duration (s) of the late window to average, counted back from the end of the acquisition
     "late_window_s": {"FDG": 30 * 60, "AV45": 20 * 60},
-    "motion_correction": {"type": "Rigid", "metric": "MI (Mattes)", "reference": "media de los frames seleccionados"},
+    "motion_correction": {"type": "Rigid", "metric": "MI (Mattes)", "reference": "mean of the selected frames"},
     "registration": {
         "tool": "ANTsPy ants.registration",
-        "initialization": "alineación por centro de masa",
-        "type_of_transform": "SyN (rígido + afín + SyN)",
+        "initialization": "center-of-mass alignment",
+        "type_of_transform": "SyN (rigid + affine + SyN)",
         "aff_metric": "mattes", "syn_metric": "mattes",
         "aff_iterations": (2100, 1200, 1200, 10), "aff_shrink_factors": (6, 4, 2, 1), "aff_smoothing_sigmas": (3, 2, 1, 0),
         "reg_iterations": (40, 20, 0), "grad_step": 0.2, "flow_sigma": 3, "total_sigma": 0,
@@ -58,13 +58,13 @@ PARAMS = {
         "random_seed": 42,
     },
     "smoothing_fwhm_mm": 6.0,
-    "order": "SUVR -> máscara de cerebro -> suavizado (ambos trazadores)",
+    "order": "SUVR -> brain mask -> smoothing (both tracers)",
 }
 
 OUT_FINAL = os.path.join(BASE, "processed")
-OUT_EXP = os.path.join(BASE, "experimentos", "processed_AV45_plantilla_AV45")
+OUT_EXP = os.path.join(BASE, "experiments", "processed_AV45_template_AV45")
 QC_FINAL = os.path.join(BASE, "qc", "preproc")
-QC_EXP = os.path.join(BASE, "experimentos", "qc_AV45_plantilla_AV45")
+QC_EXP = os.path.join(BASE, "experiments", "qc_AV45_template_AV45")
 DICOM_ROOT = os.path.join(BASE, "dicom")
 MASTER = os.path.join(BASE, "cohort", "scans_master_v2.csv")
 
@@ -72,7 +72,7 @@ MASTER = os.path.join(BASE, "cohort", "scans_master_v2.csv")
 def run(cmd):
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:
-        raise RuntimeError(f"Falló: {' '.join(cmd)}\n{r.stdout}\n{r.stderr}")
+        raise RuntimeError(f"Failed: {' '.join(cmd)}\n{r.stdout}\n{r.stderr}")
     return r.stdout
 
 
@@ -81,7 +81,7 @@ def dicom_to_nifti(dcm_dir, tmp):
     run([exe, "-z", "y", "-b", "y", "-f", "pet", "-o", tmp, dcm_dir])
     niis = sorted(glob.glob(os.path.join(tmp, "*.nii.gz")))
     if not niis:
-        raise RuntimeError("dcm2niix no produjo NIfTI")
+        raise RuntimeError("dcm2niix produced no NIfTI")
     # if dcm2niix splits the series into several files, use the one with the most frames/voxels
     nii = max(niis, key=lambda p: np.prod(nib.load(p).shape))
     js = nii.replace(".nii.gz", ".json")
@@ -93,10 +93,10 @@ def select_late_frames(img4d, meta, window_s):
     """Returns the indices of the frames whose summed duration covers the last `window_s` seconds."""
     n = img4d.shape[3] if img4d.ndim == 4 else 1
     if n == 1:
-        return [0], "estática (1 frame)"
+        return [0], "static (1 frame)"
     dur = meta.get("FrameDuration")
     if not dur or len(dur) != n:
-        return list(range(n)), "sin tiempos de frame en el JSON: se promedian todos"
+        return list(range(n)), "no frame times in the JSON: all frames averaged"
     idx, acc = [], 0.0
     for i in reversed(range(n)):
         if acc >= window_s - 1:
@@ -104,7 +104,7 @@ def select_late_frames(img4d, meta, window_s):
         idx.append(i)
         acc += dur[i]
     idx = sorted(idx)
-    return idx, f"{len(idx)}/{n} frames tardíos ({acc / 60:.0f} min)"
+    return idx, f"{len(idx)}/{n} late frames ({acc / 60:.0f} min)"
 
 
 def to_ants(arr, ref_nib):
@@ -121,12 +121,12 @@ def to_ants(arr, ref_nib):
     return img
 
 
-def process(row, av45_template_estudio=False):
+def process(row, av45_template_study=False):
     import ants
     os.environ.setdefault("ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS", "4")
     os.environ["ANTS_RANDOM_SEED"] = str(PARAMS["registration"]["random_seed"])
     tracer, subject, image_id = row.tracer, row.subject, row.image_id
-    if tracer == "AV45" and av45_template_estudio:  # rejected experiment, kept only to reproduce it
+    if tracer == "AV45" and av45_template_study:  # rejected experiment, kept only to reproduce it
         template_path = PARAMS["template_av45"]
         out_dir, qc_dir = os.path.join(OUT_EXP, subject, image_id), QC_EXP
     else:
@@ -248,7 +248,7 @@ def save_montage(vol, brain, path, log):
         a.contour((sl > 0).T, [0.5], colors="cyan", linewidths=0.5)
         a.axis("off")
     fig.suptitle(f"{log['tracer']} {log['subject']} {log['image_id']} ({log['dx']}) | r_tpl={log['qc_corr_template']} "
-                 f"| señal en cerebro={log['qc_frac_signal_in_brain']} "
+                 f"| signal in brain={log['qc_frac_signal_in_brain']} "
                  f"| SUVR med={log['qc_suvr_median_brain']} | {log['frames']}", fontsize=8)
     plt.tight_layout()
     plt.savefig(path, dpi=70)
@@ -260,13 +260,13 @@ if __name__ == "__main__":
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--image_id")
     g.add_argument("--index", type=int)
-    ap.add_argument("--av45_template_estudio", action="store_true",
-                    help="Experimento descartado: registrar AV45 a la plantilla AV45 propia del estudio")
+    ap.add_argument("--av45_template_study", action="store_true",
+                    help="Discarded experiment: register AV45 to the study-specific AV45 template")
     args = ap.parse_args()
     master = pd.read_csv(MASTER)
     row = master[master.image_id == args.image_id].iloc[0] if args.image_id else master.iloc[args.index]
     try:
-        res = process(row, av45_template_estudio=args.av45_template_estudio)
+        res = process(row, av45_template_study=args.av45_template_study)
         print(json.dumps(res, default=str))
     except Exception as e:
         os.makedirs(os.path.join(BASE, "qc", "preproc_errors"), exist_ok=True)

@@ -12,23 +12,23 @@ import nibabel as nib
 import numpy as np
 import pandas as pd
 
-import estilo as E
+import figstyle as E
 
 B = os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2"))
 E.setup()
 df = pd.read_csv(os.path.join(B, "training/df_both_v2.csv"))
-pairs = pd.read_csv(os.path.join(B, "cohort/pares_misma_visita.csv"))
+pairs = pd.read_csv(os.path.join(B, "cohort/same_visit_pairs.csv"))
 rs = pd.read_csv(os.path.join(B, "baselines/regional_suvr.csv")) if os.path.exists(os.path.join(B, "baselines/regional_suvr.csv")) else None
-err = pd.read_csv(os.path.join(B, "training/analysis/suvr/errores/errores_por_scan_pooled.csv"))
-ok = set(err.image_id[err.tasa_error == 0])
+err = pd.read_csv(os.path.join(B, "training/analysis/suvr/errors/errors_by_scan_pooled.csv"))
+ok = set(err.image_id[err.error_rate == 0])
 meta = rs.set_index("image_id")
 mcol = [c for c in meta.columns if "meta" in c.lower()]
 amy = df.set_index("image_id").ctx_suvr
 
 
 def pick(dx, apos):
-    q = pairs[pairs.dx == dx].merge(df[["image_id", "amyloid_positive_sujeto"]], left_on="image_id_av45", right_on="image_id")
-    q = q[(q.amyloid_positive_sujeto == apos) & q.image_id_fdg.isin(ok) & q.image_id_av45.isin(ok) & (q.dias <= 30)]
+    q = pairs[pairs.dx == dx].merge(df[["image_id", "amyloid_positive_subject"]], left_on="image_id_av45", right_on="image_id")
+    q = q[(q.amyloid_positive_subject == apos) & q.image_id_fdg.isin(ok) & q.image_id_av45.isin(ok) & (q.days <= 30)]
     f = meta.loc[q.image_id_fdg, mcol[0]].values if mcol else np.zeros(len(q))
     a = amy.loc[q.image_id_av45].values
     allf = meta.loc[df.image_id[(df.dx == dx) & (df.tracer == "FDG")], mcol[0]] if mcol else pd.Series([0])
@@ -94,5 +94,5 @@ cb = fig.colorbar(im, cax=cax, orientation="horizontal")
 cb.set_label("SUVR (reference: pons for FDG, whole cerebellum for florbetapir)", fontsize=7.5, labelpad=2)
 cb.outline.set_linewidth(0.5)
 cax.tick_params(labelsize=7)
-E.save(fig, "Fig1_ejemplos_SUVR")
-open(os.path.join(E.OUT, "Fig1_casos.txt"), "w").write(f"CN {cn}\nAD {ad}\ncoordenadas MNI x={X} y={Y} z={Z}\n")
+E.save(fig, "Fig1_SUVR_examples")
+open(os.path.join(E.OUT, "Fig1_cases.txt"), "w").write(f"CN {cn}\nAD {ad}\nMNI coordinates x={X} y={Y} z={Z}\n")

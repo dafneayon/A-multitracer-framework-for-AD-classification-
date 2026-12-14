@@ -19,12 +19,12 @@ import nibabel as nib
 
 BASE = os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2"))
 P1 = os.path.join(BASE, "processed", "AV45")  # AV45 registered to the PET template (final version)
-OUT_T = os.path.join(BASE, "experimentos", "AV45_template_v2.nii.gz")
+OUT_T = os.path.join(BASE, "experiments", "AV45_template_v2.nii.gz")
 SEED = 42
 
 logs = pd.DataFrame([json.load(open(f)) for f in glob.glob(os.path.join(P1, "*", "*", "preproc_log.json"))])
 if logs.empty:
-    raise SystemExit("No hay salidas de la pasada 1")
+    raise SystemExit("No outputs from pass 1")
 logs["path"] = [os.path.join(P1, s, i, "pet_mni_suvr.nii.gz") for s, i in zip(logs.subject, logs.image_id)]
 thr = logs.qc_frac_signal_in_brain.quantile(0.05)
 ok = logs[logs.qc_frac_signal_in_brain >= thr]
@@ -48,22 +48,22 @@ sym[i[valid]] = 0.5 * (mean[i[valid]] + mean[j[valid]])
 nib.save(nib.Nifti1Image(sym.astype(np.float32), ref.affine), OUT_T)
 
 sel[["subject", "image_id", "dx", "ctx_suvr", "amyloid_positive"]].to_csv(
-    os.path.join(BASE, "experimentos", "AV45_template_v2_composicion.csv"), index=False)
-print(f"Pasada 1: {len(logs)} AV45 | QC >= p5 ({thr:.3f}): {len(ok)} | positivos {len(pos)}, negativos {len(neg)}")
-print(f"Plantilla con {n} positivos + {n} negativos -> {OUT_T}")
-print("Composición por diagnóstico:\n", pd.crosstab(sel.dx, sel.amyloid_positive.map({True: "A+", False: "A-"})))
-print("Estatus amiloide vs diagnóstico (todos los de la pasada 1):\n",
+    os.path.join(BASE, "experiments", "AV45_template_v2_composition.csv"), index=False)
+print(f"Pass 1: {len(logs)} AV45 | QC >= p5 ({thr:.3f}): {len(ok)} | positives {len(pos)}, negatives {len(neg)}")
+print(f"Template with {n} positives + {n} negatives -> {OUT_T}")
+print("Composition by diagnosis:\n", pd.crosstab(sel.dx, sel.amyloid_positive.map({True: "A+", False: "A-"})))
+print("Amyloid status vs. diagnosis (all scans of pass 1):\n",
       pd.crosstab(logs.dx, logs.amyloid_positive.map({True: "A+", False: "A-"})))
 
 # visual QC
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-brain = nib.load(os.path.join(BASE, "templates", "brain_mask_recuperada_de_FDG.nii.gz")).get_fdata() > 0
+brain = nib.load(os.path.join(BASE, "templates", "brain_mask_recovered_from_FDG.nii.gz")).get_fdata() > 0
 c = [int(v) for v in np.array(np.nonzero(brain)).mean(1)]
 fig, ax = plt.subplots(1, 3, figsize=(12, 4))
 for a, sl in zip(ax, [sym[c[0]], sym[:, c[1]], sym[:, :, c[2]]]):
     a.imshow(sl.T, origin="lower", cmap="gray")
     a.axis("off")
-fig.suptitle(f"Plantilla AV45 v2: {n} A+ + {n} A- (simetrizada)")
+fig.suptitle(f"AV45 template v2: {n} A+ + {n} A- (symmetrized)")
 plt.savefig(os.path.join(BASE, "qc", "AV45_template_v2.png"), dpi=80)

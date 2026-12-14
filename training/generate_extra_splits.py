@@ -20,16 +20,16 @@ import os
 import numpy as np
 import pandas as pd
 
-B = os.path.join(os.environ.get("DATA_ROOT", os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2"))), "training")
+B = os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "training")
 df = pd.read_csv(os.path.join(B, "df_both_v2.csv"))
-df["fab3"] = df.fabricante.replace({"Siemens/CTI": "Siemens"})
+df["fab3"] = df.manufacturer.replace({"Siemens/CTI": "Siemens"})
 sv2 = pd.read_csv(os.path.join(B, "splits_v2.csv"))
 
 # ---------------------------------------------------------------- 1) LOMO
 rows, sid = [], 0
-for fab in ["GE", "Siemens", "Philips"]:
-    held_subj = set(df.loc[df.fab3 == fab, "subject_id"])
-    test = df[df.fab3 == fab]
+for mfr in ["GE", "Siemens", "Philips"]:
+    held_subj = set(df.loc[df.fab3 == mfr, "subject_id"])
+    test = df[df.fab3 == mfr]
     pool = df[~df.subject_id.isin(held_subj)]
     subj = pool.groupby("subject_id").dx.first()
     for seed in range(3):
@@ -40,8 +40,8 @@ for fab in ["GE", "Siemens", "Philips"]:
             val_subj |= set(rng.choice(ids, int(round(0.15 * len(ids))), replace=False))
         part = np.where(pool.subject_id.isin(val_subj), "val", "train")
         for img, p in zip(pool.image_id, part):
-            rows.append((sid, f"sin_{fab}_s{seed}", img, p, seed, 0))
-        rows += [(sid, f"sin_{fab}_s{seed}", img, "test", seed, 0) for img in test.image_id]
+            rows.append((sid, f"no_{mfr}_s{seed}", img, p, seed, 0))
+        rows += [(sid, f"no_{mfr}_s{seed}", img, "test", seed, 0) for img in test.image_id]
         sid += 1
 lomo = pd.DataFrame(rows, columns=["split_id", "config", "image_id", "partition", "repeat", "fold"])
 lomo.to_csv(os.path.join(B, "splits_lomo.csv"), index=False)
@@ -70,13 +70,13 @@ lc.to_csv(os.path.join(B, "splits_lc.csv"), index=False)
 # ---------------------------------------------------------------- summary
 m = lambda s: s.merge(df[["image_id", "tracer", "dx", "subject_id", "fab3"]], on="image_id")
 L = m(lomo)
-print("LOMO (semilla 0):")
+print("LOMO (seed 0):")
 print(L[L.repeat == 0].groupby(["config", "partition", "tracer"]).size().unstack([1, 2]).fillna(0).astype(int))
 leak = L.groupby(["split_id", "subject_id"]).partition.nunique().gt(1).sum()
-print("sujetos en más de una partición:", leak)
+print("participants in more than one partition:", leak)
 C = m(lc)
-print("\nCurva de aprendizaje (fold 0), scans de entrenamiento:")
+print("\nLearning curve (fold 0), training scans:")
 print(C[(C.fold == 0) & (C.partition == "train")].groupby(["config", "tracer"]).size().unstack())
-print("val/test idénticos a splits_v2:",
+print("val/test identical to splits_v2:",
       all(C[(C.split_id == s) & (C.partition != "train")].shape[0] == C[(C.split_id == s % 5) & (C.partition != "train")].shape[0]
           for s in C.split_id.unique()))

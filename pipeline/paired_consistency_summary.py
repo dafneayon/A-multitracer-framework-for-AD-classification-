@@ -18,23 +18,23 @@ for f in glob.glob(os.path.join(BASE, "processed", "AV45", "*", "*", "preproc_lo
     j = json.load(open(f))
     amy[j["subject"]] = "A+" if j.get("amyloid_positive") else "A-"
 d["amy"] = d.subject.map(amy)
-print(f"Pares analizados: {len(d)} ({d.dx.value_counts().to_dict()}, {d.amy.value_counts().to_dict()})\n")
+print(f"Pairs analysed: {len(d)} ({d.dx.value_counts().to_dict()}, {d.amy.value_counts().to_dict()})\n")
 
 rows = []
-for m in ["disc_media_mm", "disc_p95_mm"]:
-    a, b = d[f"{m}_pasada1"], d[f"{m}_pasada2"]
+for m in ["disc_mean_mm", "disc_p95_mm"]:
+    a, b = d[f"{m}_pass1"], d[f"{m}_pass2"]
     p = wilcoxon(a, b).pvalue
-    rows.append(dict(prueba="pasada1 vs pasada2 (todos)", metrica=m, mediana_1=round(a.median(), 2),
-                     mediana_2=round(b.median(), 2), efecto=round(float((b < a).mean()), 2), p=p,
-                     nota="efecto = fracción de sujetos que mejoran"))
-    for tag in ["pasada1", "pasada2"]:
+    rows.append(dict(test_name="pass1 vs pass2 (all)", metric=m, median_1=round(a.median(), 2),
+                     median_2=round(b.median(), 2), effect=round(float((b < a).mean()), 2), p=p,
+                     note="effect = fraction of participants that improve"))
+    for tag in ["pass1", "pass2"]:
         for col, (g1, g2) in [("dx", ("AD", "CN")), ("amy", ("A+", "A-"))]:
             x = d.loc[d[col] == g1, f"{m}_{tag}"]
             y = d.loc[d[col] == g2, f"{m}_{tag}"]
             u, p = mannwhitneyu(x, y)
-            rows.append(dict(prueba=f"{tag}: {g1} vs {g2}", metrica=m, mediana_1=round(x.median(), 2),
-                             mediana_2=round(y.median(), 2), efecto=round(1 - 2 * u / (len(x) * len(y)), 3), p=p,
-                             nota="efecto = correlación biserial de rangos"))
+            rows.append(dict(test_name=f"{tag}: {g1} vs {g2}", metric=m, median_1=round(x.median(), 2),
+                             median_2=round(y.median(), 2), effect=round(1 - 2 * u / (len(x) * len(y)), 3), p=p,
+                             note="effect = rank-biserial correlation"))
 res = pd.DataFrame(rows)
 res["p"] = res.p.map(lambda v: f"{v:.2g}")
 res.to_csv(os.path.join(BASE, "qc", "paired_consistency_summary.csv"), index=False)

@@ -13,10 +13,10 @@ import numpy as np
 import pandas as pd
 from nilearn import datasets, image
 
-T = os.path.expanduser("~/data_v2/templates")
+T = os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "templates")
 OUT = os.path.join(T, "atlas")
 tpl = nib.load(os.path.join(T, "MNI152_PET_1mm.nii"))
-mask = nib.load(os.path.join(T, "brain_mask_recuperada_de_FDG.nii.gz")).get_fdata() > 0
+mask = nib.load(os.path.join(T, "brain_mask_recovered_from_FDG.nii.gz")).get_fdata() > 0
 
 cort = datasets.fetch_atlas_harvard_oxford("cort-maxprob-thr25-1mm", data_dir=OUT, symmetric_split=True)
 sub = datasets.fetch_atlas_harvard_oxford("sub-maxprob-thr25-1mm", data_dir=OUT)
@@ -48,5 +48,5 @@ meta_names = ["Angular Gyrus", "Cingulate Gyrus, posterior division", "Inferior 
 meta_lab = regions[regions.region.str.replace("Left ", "").str.replace("Right ", "").isin(meta_names)].label
 meta = np.isin(lab, meta_lab.values).astype(np.uint8)
 nib.save(nib.Nifti1Image(meta, tpl.affine), os.path.join(OUT, "metaroi_FDG_landau_aprox.nii.gz"))
-print(regions.groupby("type").size().to_dict(), "| regiones vacías:", (regions.n_vox == 0).sum(),
-      "| meta-ROI:", list(regions[regions.label.isin(meta_lab)].region), int(meta.sum()), "vóxeles")
+print(regions.groupby("type").size().to_dict(), "| empty regions:", (regions.n_vox == 0).sum(),
+      "| meta-ROI:", list(regions[regions.label.isin(meta_lab)].region), int(meta.sum()), "voxels")

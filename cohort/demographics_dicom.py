@@ -8,4 +8,4 @@ for r in d.itertuples():
     age = str(h.get("PatientAge") or "")
     rows.append(dict(image_id=r.image_id, sex=h.get("PatientSex"), age_dicom=float(age[:3]) if age[:3].isdigit() else None,
                      weight_kg=float(h.get("PatientWeight")) if h.get("PatientWeight") else None))
-pd.DataFrame(rows).to_csv("cohort/demografia_dicom.csv", index=False)
+pd.DataFrame(rows).to_csv("cohort/demographics_dicom.csv", index=False)

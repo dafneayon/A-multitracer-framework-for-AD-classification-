@@ -1,10 +1,9 @@
 #!/bin/bash
-#SBATCH --job-name=analysis_cortos
+#SBATCH --job-name=analysis_clinical
 #SBATCH --partition=cpu2019
 #SBATCH --cpus-per-task=2
 #SBATCH --mem=16G
 #SBATCH --time=04:00:00
 #SBATCH --output=logs/%x_%j.out
 # activate your Python environment (see requirements.txt)
-cd ${DATA_ROOT} && python -u cohort/adquisicion_dicom.py
-cd ${DATA_ROOT}/training && python -u analysis_cortos.py
+cd ${DATA_ROOT}/training && python -u analysis_clinical.py

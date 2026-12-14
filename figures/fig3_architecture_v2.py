@@ -12,10 +12,10 @@ import numpy as np
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Polygon, Rectangle
 from scipy.ndimage import zoom
 
-import estilo as E
+import figstyle as E
 
 E.setup()
-B = os.path.expanduser("~/data_v2/processed")
+B = os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "processed")
 INK = "#333333"
 FDG_C, FBP_C = E.TRACER_C["FDG"], E.TRACER_C["AV45"]
 BLUES = ["#D6E3F3", "#BBD0EA", "#9DBBE0", "#7FA5D3", "#6E9BC9"]
@@ -273,4 +273,4 @@ for yy, col, a_txt, b_txt in [
     box(ax, 53.2, yy - 2.4, 11.0, 4.8, b_txt, fc="#F4F4F4", ec=col, fs=5.8, lw=1.0)
     arrow(ax, (64.4, yy), (65.1, yy), ms=5)
     box(ax, 65.3, yy - 1.1, 4.4, 2.2, "P(AD)", fc=PAL["out"], bold=True, fs=6.2)
-E.save(fig, "Fig3_arquitectura_v2")
+E.save(fig, "Fig3_architecture_v2")

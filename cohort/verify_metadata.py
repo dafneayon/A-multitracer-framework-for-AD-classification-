@@ -11,9 +11,9 @@ Checks per scan:
   - late frames:   the series description does not contain "early"
   - completeness:  number of .dcm files == number of slices × number of frames in the header
   - geometry:      all headers with the same matrix (Rows × Columns)
-Output: cohort/verificacion_metadatos.csv (one row per scan) and a summary on screen.
+Output: cohort/metadata_verification.csv (one row per scan) and a summary on screen.
 Usage (requires pydicom):
-  python cohort/verificar_metadatos.py
+  python cohort/verify_metadata.py
 """
 import glob
 import os
@@ -25,7 +25,7 @@ import pandas as pd
 import pydicom
 
 BASE = os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2"))
-st = pd.read_csv(os.path.join(BASE, "cohort", "estado_descarga.csv"))
+st = pd.read_csv(os.path.join(BASE, "cohort", "download_status.csv"))
 
 # --- IDA XML files (the ADNI_<subject>_..._I<id>.xml files with complete metadata) ---
 xml_meta = {}
@@ -72,9 +72,9 @@ def tracer_from(text):
 # IDA catalogue: Image IDs returned by searches filtered by radiopharmaceutical (ground truth for the tracer)
 catalog = {}
 M = os.path.join(BASE, "metadata")
-for iid in pd.read_csv(os.path.join(M, "fdg_idasearch_transcrito.csv")).image_id:
+for iid in pd.read_csv(os.path.join(M, "fdg_idasearch_transcribed.csv")).image_id:
     catalog[iid] = "FDG"
-for line in open(os.path.join(M, "av45_idasearch_ids_transcrito.txt")):
+for line in open(os.path.join(M, "av45_idasearch_ids_transcribed.txt")):
     catalog[line.split()[0]] = "AV45"
 px = pd.read_csv(os.path.join(M, "ida_xml_parsed.csv"))
 for iid in px.loc[px.Radiopharmaceutical.eq("18F-AV45"), "image_id"]:
@@ -82,7 +82,7 @@ for iid in px.loc[px.Radiopharmaceutical.eq("18F-AV45"), "image_id"]:
 
 
 rows = []
-for _, s in st[st.organizado].iterrows():
+for _, s in st[st.organized].iterrows():
     d = os.path.realpath(os.path.join(BASE, "dicom", s.tracer, s.subject, s.image_id))
     files = sorted(f for f in os.listdir(d) if f.lower().endswith(".dcm"))
     out = {"image_id": s.image_id, "subject": s.subject, "tracer": s.tracer, "dx": s.dx,
@@ -110,10 +110,10 @@ for _, s in st[st.organizado].iterrows():
         dcm_frames=int(getattr(h, "NumberOfTimeSlices", 1) or 1),
         dcm_nframes_file=int(getattr(h, "NumberOfFrames", 1) or 1),
         dcm_matrix=f"{getattr(h, 'Rows', '?')}x{getattr(h, 'Columns', '?')}",
-        geom_consistente=len({(x.Rows, x.Columns) for x in hdrs}) == 1,
-        cortes_detectados=len(z),
-        frames_detectados=len(t),
-        catalogo_IDA=catalog.get(s.image_id),
+        geom_consistent=len({(x.Rows, x.Columns) for x in hdrs}) == 1,
+        slices_detected=len(z),
+        frames_detected=len(t),
+        IDA_catalog=catalog.get(s.image_id),
     )
     out.update(xml_meta.get(s.image_id, {}))
 
@@ -121,57 +121,57 @@ for _, s in st[st.organizado].iterrows():
     if s.subject not in out["dcm_patient"]:
         issues.append(f"PatientID DICOM={out['dcm_patient']}")
     if out.get("xml_subject") and out["xml_subject"] != s.subject:
-        issues.append(f"sujeto XML={out['xml_subject']}")
+        issues.append(f"XML subject={out['xml_subject']}")
     dm, dd, dx_ = norm_date(s.acq_date), norm_date(out["dcm_date"]), norm_date(out.get("xml_date"))
     if dd and dm and abs((dd - dm).days) > 1:
-        issues.append(f"fecha DICOM {dd.date()} vs master {dm.date()}")
+        issues.append(f"DICOM date {dd.date()} vs master {dm.date()}")
     if dx_ and dm and abs((dx_ - dm).days) > 1:
-        issues.append(f"fecha XML {dx_.date()} vs master {dm.date()}")
-    avisos = []
+        issues.append(f"XML date {dx_.date()} vs master {dm.date()}")
+    notices = []
     # tracer: the IDA catalogue takes precedence; the series description confirms it; the radiopharmaceutical field
     # of the header is not reliable (several scanners leave "FDG" by default) and is only reported as a warning
-    cat = out["catalogo_IDA"]
-    serie_tr = tracer_from(out["dcm_series"]) or tracer_from(out.get("xml_description"))
+    cat = out["IDA_catalog"]
+    series_tr = tracer_from(out["dcm_series"]) or tracer_from(out.get("xml_description"))
     head_tr = tracer_from(out["dcm_radiopharm"])
     if cat is None:
-        issues.append("Image ID no está en el catálogo de IDA transcrito")
+        issues.append("Image ID not in the transcribed IDA catalog")
     elif cat != s.tracer:
-        issues.append(f"catálogo IDA={cat} vs master {s.tracer}")
-    if serie_tr and serie_tr != s.tracer:
-        issues.append(f"descripción de serie sugiere {serie_tr}")
+        issues.append(f"IDA catalog={cat} vs master {s.tracer}")
+    if series_tr and series_tr != s.tracer:
+        issues.append(f"series description suggests {series_tr}")
     if head_tr and head_tr != s.tracer:
-        avisos.append(f"campo radiofármaco de cabecera dice {head_tr}")
+        notices.append(f"header radiopharmaceutical field says {head_tr}")
     grp = out.get("xml_group")
     if grp and grp != s.dx:
-        issues.append(f"grupo IDA={grp} vs dx={s.dx}")
+        issues.append(f"group IDA={grp} vs dx={s.dx}")
     desc = (out["dcm_series"] + " " + str(out.get("xml_description") or "")).lower()
     if "early" in desc:
-        issues.append("serie EARLY")
+        issues.append("EARLY series")
     # completeness: files = unique slices × detected frames (from frame times), except for multi-frame DICOM
-    if out["dcm_nframes_file"] == 1 and len(files) != out["cortes_detectados"] * out["frames_detectados"]:
-        issues.append(f"archivos {len(files)} != cortes {out['cortes_detectados']} × frames {out['frames_detectados']}")
-    if out["dcm_slices"] and out["cortes_detectados"] != out["dcm_slices"] and out["dcm_nframes_file"] == 1:
-        issues.append(f"cortes detectados {out['cortes_detectados']} != NumberOfSlices {out['dcm_slices']}")
-    if not out["geom_consistente"]:
-        issues.append("matriz inconsistente entre archivos")
-    out["xml_encontrado"] = s.image_id in xml_meta
-    out["avisos"] = "; ".join(avisos)
-    out["problemas"] = "; ".join(issues)
+    if out["dcm_nframes_file"] == 1 and len(files) != out["slices_detected"] * out["frames_detected"]:
+        issues.append(f"files {len(files)} != slices {out['slices_detected']} × frames {out['frames_detected']}")
+    if out["dcm_slices"] and out["slices_detected"] != out["dcm_slices"] and out["dcm_nframes_file"] == 1:
+        issues.append(f"slices detected {out['slices_detected']} != NumberOfSlices {out['dcm_slices']}")
+    if not out["geom_consistent"]:
+        issues.append("matrix inconsistent across files")
+    out["xml_found"] = s.image_id in xml_meta
+    out["notices"] = "; ".join(notices)
+    out["problems"] = "; ".join(issues)
     out["ok"] = not issues
     rows.append(out)
 
 res = pd.DataFrame(rows)
-res.to_csv(os.path.join(BASE, "cohort", "verificacion_metadatos.csv"), index=False)
+res.to_csv(os.path.join(BASE, "cohort", "metadata_verification.csv"), index=False)
 
-print(f"Scans verificados: {len(res)} de {len(st)} en el master "
-      f"(faltan {(~st.organizado).sum()} sin descargar/completar)")
-print(pd.crosstab([res.tracer], res.ok.map({True: "OK", False: "con problemas"}), margins=True))
-print(f"Con XML de IDA: {res.xml_encontrado.sum()}")
+print(f"Scans verified: {len(res)} of {len(st)} in the master "
+      f"({(~st.organized).sum()} not downloaded/completed)")
+print(pd.crosstab([res.tracer], res.ok.map({True: "OK", False: "with problems"}), margins=True))
+print(f"With IDA XML: {res.xml_found.sum()}")
 if (~res.ok).any():
-    tipos = res.loc[~res.ok, "problemas"].str.split("; ").explode().str.replace(r"[=\d].*", "", regex=True)
-    print("\nTipos de problema:\n", tipos.value_counts().to_string())
-    print("\nEjemplos:\n", res.loc[~res.ok, ["tracer", "subject", "image_id", "problemas"]].head(15).to_string())
-print("\nAvisos (no bloquean):", res.avisos.replace("", None).dropna().str.replace(r"dice .*", "dice X", regex=True)
+    tipos = res.loc[~res.ok, "problems"].str.split("; ").explode().str.replace(r"[=\d].*", "", regex=True)
+    print("\nProblem types:\n", tipos.value_counts().to_string())
+    print("\nExamples:\n", res.loc[~res.ok, ["tracer", "subject", "image_id", "problems"]].head(15).to_string())
+print("\nNotices (non-blocking):", res.notices.replace("", None).dropna().str.replace(r"says .*", "says X", regex=True)
       .value_counts().to_dict())
-print("Frames detectados por trazador:\n", pd.crosstab(res.tracer, res.frames_detectados))
-print("\nFabricantes:", res.dcm_manufacturer.value_counts().to_dict())
+print("Frames detected per tracer:\n", pd.crosstab(res.tracer, res.frames_detected))
+print("\nManufacturers:", res.dcm_manufacturer.value_counts().to_dict())

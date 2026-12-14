@@ -5,7 +5,7 @@ Clinical data per scan from ADNIMERGE (R1-3b/c, R2-10).
 - Sex, education, APOE4 and DX_bl: constant per participant.
 - Diagnosis, MMSE, CDR-SB and global CDR at the visit: the ADNIMERGE visit closest to the scan date with that
   value available, at most 180 days away (the distance in days is stored).
-Outputs: cohort/clinica_por_scan.csv, cohort/TABLA1.md
+Outputs: cohort/clinical_by_scan.csv, cohort/TABLE1.md
 """
 import os
 
@@ -41,12 +41,12 @@ def nearest(col):
 
 
 for col in ["DX", "MMSE", "CDRSB", "CDGLOBAL"]:
-    d[f"{col}_visita"], d[f"{col}_dias"] = nearest(col)
+    d[f"{col}_visit"], d[f"{col}_days"] = nearest(col)
 
-keep = ["image_id", "subject_id", "tracer", "dx", "acq_date", "periodo", "fabricante", "amyloid_positive_sujeto",
-        "age", "sex", "educ", "apoe4", "DX_bl", "DX_visita", "DX_dias", "MMSE_visita", "MMSE_dias",
-        "CDRSB_visita", "CDGLOBAL_visita", "CDRSB_dias"]
-d[keep].to_csv(os.path.join(B, "cohort/clinica_por_scan.csv"), index=False)
+keep = ["image_id", "subject_id", "tracer", "dx", "acq_date", "period", "manufacturer", "amyloid_positive_subject",
+        "age", "sex", "educ", "apoe4", "DX_bl", "DX_visit", "DX_days", "MMSE_visit", "MMSE_days",
+        "CDRSB_visit", "CDGLOBAL_visit", "CDRSB_days"]
+d[keep].to_csv(os.path.join(B, "cohort/clinical_by_scan.csv"), index=False)
 
 # ---------------------------------------------------------------- table 1
 def fmt_cont(x):
@@ -64,33 +64,33 @@ def p_cat(a, b):
     return stats.chi2_contingency(t)[1] if t.shape[0] > 1 else np.nan
 
 
-md = ["# Tabla 1 (ADNIMERGE; valores en la visita más cercana al scan, ±180 días)", ""]
+md = ["# Table 1 (ADNIMERGE; values at the visit closest to the scan, ±180 days)", ""]
 for tr in ["FDG", "AV45"]:
     s = d[d.tracer == tr]
     a, c = s[s.dx == "AD"], s[s.dx == "CN"]
-    rows = [("Scans (sujetos)", f"{len(a)} ({a.subject_id.nunique()})", f"{len(c)} ({c.subject_id.nunique()})", ""),
-            ("Edad (años)", fmt_cont(a.age), fmt_cont(c.age), f"{p_cont(a.age, c.age):.2g}"),
-            ("Mujeres, n (%)", f"{(a.sex == 'Female').sum()} ({100 * (a.sex == 'Female').mean():.0f} %)",
+    rows = [("Scans (subjects)", f"{len(a)} ({a.subject_id.nunique()})", f"{len(c)} ({c.subject_id.nunique()})", ""),
+            ("Age (years)", fmt_cont(a.age), fmt_cont(c.age), f"{p_cont(a.age, c.age):.2g}"),
+            ("Female, n (%)", f"{(a.sex == 'Female').sum()} ({100 * (a.sex == 'Female').mean():.0f} %)",
              f"{(c.sex == 'Female').sum()} ({100 * (c.sex == 'Female').mean():.0f} %)", f"{p_cat(a.sex, c.sex):.2g}"),
-            ("Escolaridad (años)", fmt_cont(a.educ), fmt_cont(c.educ), f"{p_cont(a.educ, c.educ):.2g}"),
-            ("Portadores APOE ε4, n (%)", f"{(a.apoe4 > 0).sum()} ({100 * (a.apoe4 > 0).mean():.0f} %)",
+            ("Education (years)", fmt_cont(a.educ), fmt_cont(c.educ), f"{p_cont(a.educ, c.educ):.2g}"),
+            ("APOE ε4 carriers, n (%)", f"{(a.apoe4 > 0).sum()} ({100 * (a.apoe4 > 0).mean():.0f} %)",
              f"{(c.apoe4 > 0).sum()} ({100 * (c.apoe4 > 0).mean():.0f} %)",
              f"{p_cat(a.apoe4.dropna() > 0, c.apoe4.dropna() > 0):.2g}"),
-            ("MMSE", fmt_cont(a.MMSE_visita), fmt_cont(c.MMSE_visita), f"{p_cont(a.MMSE_visita, c.MMSE_visita):.2g}"),
-            ("CDR-SB", fmt_cont(a.CDRSB_visita), fmt_cont(c.CDRSB_visita), f"{p_cont(a.CDRSB_visita, c.CDRSB_visita):.2g}"),
-            ("Amiloide positivo, n (%)", f"{(a.amyloid_positive_sujeto == 1).sum()} / {a.amyloid_positive_sujeto.notna().sum()}",
-             f"{(c.amyloid_positive_sujeto == 1).sum()} / {c.amyloid_positive_sujeto.notna().sum()}", "")]
+            ("MMSE", fmt_cont(a.MMSE_visit), fmt_cont(c.MMSE_visit), f"{p_cont(a.MMSE_visit, c.MMSE_visit):.2g}"),
+            ("CDR-SB", fmt_cont(a.CDRSB_visit), fmt_cont(c.CDRSB_visit), f"{p_cont(a.CDRSB_visit, c.CDRSB_visit):.2g}"),
+            ("Amyloid positive, n (%)", f"{(a.amyloid_positive_subject == 1).sum()} / {a.amyloid_positive_subject.notna().sum()}",
+             f"{(c.amyloid_positive_subject == 1).sum()} / {c.amyloid_positive_subject.notna().sum()}", "")]
     md += [f"## {tr}", "", "| | AD | CN | p |", "|---|---|---|---|"] + [f"| {a_} | {b_} | {c_} | {p_} |" for a_, b_, c_, p_ in rows] + [""]
 
-md += ["## Diagnóstico en la visita del scan vs etiqueta usada", "",
-       "| Trazador | Etiqueta | " + " | ".join(["CN", "MCI", "Dementia", "sin visita ±180 d"]) + " |", "|---|---|---|---|---|---|"]
+md += ["## Diagnosis at the scan visit vs. label used", "",
+       "| Tracer | Label | " + " | ".join(["CN", "MCI", "Dementia", "no visit within ±180 d"]) + " |", "|---|---|---|---|---|---|"]
 for tr in ["FDG", "AV45"]:
     for dx in ["AD", "CN"]:
         s = d[(d.tracer == tr) & (d.dx == dx)]
-        v = s.DX_visita.fillna("sin visita ±180 d").value_counts()
-        md.append(f"| {tr} | {dx} | " + " | ".join(str(int(v.get(k, 0))) for k in ["CN", "MCI", "Dementia", "sin visita ±180 d"]) + " |")
-md += ["", f"DX_bl (grupo basal de ADNIMERGE) vs etiqueta: " +
+        v = s.DX_visit.fillna("no visit within ±180 d").value_counts()
+        md.append(f"| {tr} | {dx} | " + " | ".join(str(int(v.get(k, 0))) for k in ["CN", "MCI", "Dementia", "no visit within ±180 d"]) + " |")
+md += ["", f"DX_bl (ADNIMERGE baseline group) vs. label: " +
        ", ".join(f"{k}: {v}" for k, v in d.groupby(["dx", "DX_bl"]).size().items())]
-open(os.path.join(B, "cohort/TABLA1.md"), "w").write("\n".join(md) + "\n")
+open(os.path.join(B, "cohort/TABLE1.md"), "w").write("\n".join(md) + "\n")
 print("\n".join(md))
-print("\nsujetos sin ADNIMERGE:", d[d.AGE_bl.isna()].subject_id.nunique())
+print("\nparticipants without ADNIMERGE:", d[d.AGE_bl.isna()].subject_id.nunique())

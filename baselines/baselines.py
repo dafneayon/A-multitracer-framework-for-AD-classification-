@@ -22,14 +22,14 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 warnings.filterwarnings("ignore", category=UserWarning)
-TR = os.path.join(os.environ.get("DATA_ROOT", os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2"))), "training")
-OUT = os.path.expanduser("~/data_v2/baselines/runs")
+TR = os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "training")
+OUT = os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "baselines/runs")
 C_GRID = np.logspace(-3, 2, 11)
-KEEP = ["image_id", "subject_id", "tracer", "dx", "class_label", "partition", "repeat", "fold", "periodo",
-        "fabricante", "amyloid_positive_sujeto", "prob_ad"]
+KEEP = ["image_id", "subject_id", "tracer", "dx", "class_label", "partition", "repeat", "fold", "period",
+        "manufacturer", "amyloid_positive_subject", "prob_ad"]
 
 df = pd.read_csv(os.path.join(TR, "df_both_v2.csv"))
-reg = pd.read_csv(os.path.expanduser("~/data_v2/baselines/regional_suvr.csv"))
+reg = pd.read_csv(os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "baselines/regional_suvr.csv"))
 df = df.merge(reg, on="image_id", validate="1:1")
 assert len(df) == 858
 REG_COLS = [c for c in reg.columns if c.startswith("r") and c[1:].isdigit()]
