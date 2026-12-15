@@ -224,7 +224,7 @@ ax.text(xcl, yl, "C", ha="center", va="center", fontsize=6.0, color=cL, fontweig
 arrow(ax, (xlg + 0.6, yl), (xcl - 0.85, yl), lw=0.8, ms=5)
 box(ax, xcl + 2.0, yl - 1.7, 8.0, 3.4, "MLP\n10 → 32 → 2", fc="#EDEDED", ec=cL, fs=6.0, lw=0.9)
 arrow(ax, (xcl + 0.8, yl), (xcl + 2.0, yl), color=cL, lw=0.9, ms=5)
-ax.text(xcl + 6.0, yl + 2.1, "Late fusion (submitted model)", ha="center", va="bottom", fontsize=6.8, color=cL,
+ax.text(xcl + 6.0, yl + 2.1, "Late fusion", ha="center", va="bottom", fontsize=6.8, color=cL,
         fontweight="bold")
 xe = xcl + 19.5
 box(ax, xe - 3.3, 4.6, 6.6, 2.6, "Embedding 8", fc="#EDEDED", ec=cL, fs=6.0, lw=0.9)

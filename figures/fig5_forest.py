@@ -20,7 +20,7 @@ TR = [("FDG", "FDG"), ("AV45", "Florbetapir")]
 
 groups = [
     ("(a) Joint model − single-tracer model (pre-registered non-inferiority)",
-     [("pooled", "pooled − {s}", "Pooled (proposed)"), ("late_fusion", "late_fusion − {s}", "Late fusion (submitted)"),
+     [("pooled", "pooled − {s}", "Pooled (proposed)"), ("late_fusion", "late_fusion − {s}", "Late fusion"),
       ("feature_fusion", "feature_fusion − {s}", "Feature fusion"), ("film", "film − {s}", "FiLM")], c, True),
     ("(b) Tracer-conditioned model − pooled (ablation of the tracer input)",
      [("late_fusion", "late_fusion − pooled", "Late fusion"), ("feature_fusion", "feature_fusion − pooled", "Feature fusion"),
