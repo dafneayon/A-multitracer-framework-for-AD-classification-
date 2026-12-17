@@ -1,8 +1,8 @@
 """
 Fig. 3 (v2) — Architecture, in the style of the 3D network diagrams of the literature (blocks drawn as cuboids whose
 height/depth is proportional to the spatial resolution and whose width is proportional to the number of channels;
-input shown with real images). (a) Proposed (pooled) model. (b) Ablations with a tracer indicator: a single diagram
-with the three entry points of the tracer, in the same colours as Figs. 5 and 9.
+input shown with real images). (a) Proposed (pooled) model. (b) Ablations with a tracer indicator: one row per
+model, showing where the tracer enters, in the same colours as Figs. 5 and 9.
 """
 import os
 
@@ -147,99 +147,102 @@ ax.text(x + 7.0, yc - 2.0, "AD if ≥ 0.5", ha="center", va="top", fontsize=6.0,
 ax.text(69.5, 3.0, "2.95 M parameters\nFDG and florbetapir scans\ntrained together\n(tracer-balanced mini-batches)",
         ha="right", va="bottom", fontsize=6.0, style="italic", color="#555555", linespacing=1.25)
 
-# ============================================================== (b) ablations
+# ============================================================== (b) ablations, one row per model
 ax = fig.add_axes([0.0, (HC + 0.25) / fig.get_figheight(), 1.0, 0.50 * 6.0 / fig.get_figheight()])
 ax.set_xlim(0, 70)
 ax.set_ylim(0, 28.5)
 ax.set_aspect("equal")
 ax.axis("off")
 E.panel(ax, "b", x=0.0, y=0.985)
-ax.text(3.0, 28.5, "Tracer-conditioned ablations: where the tracer identity enters the same network", fontsize=8,
+ax.text(3.0, 28.5, "Tracer-conditioned ablations: three separate models that also receive the tracer", fontsize=8,
         fontweight="bold", va="top")
-yc = 15.0
+ax.text(3.0, 27.0, "Each row is a separately trained network with the backbone, splits and hyperparameters of (a). "
+        "Tracer: FDG = 0, florbetapir = 1. C: concatenation",
+        ha="left", va="top", fontsize=6.0, style="italic", color="#555555")
 GREY = ["#E3E3E3"] * 6
-box(ax, 1.0, yc - 2.0, 6.4, 4.0, "PET\n128³", fc="#F2F2F2", fs=6.4)
-arrow(ax, (7.8, yc), (10.2, yc))
-xs, tops, bots = backbone(ax, 10.7, yc, GREY, labels=False, gap=1.9, sc=0.8)
-for i, (a_, b_) in enumerate(xs):
-    ax.text((a_ + b_) / 2, tops[i] + 0.35, f"{i + 1}", ha="center", va="bottom", fontsize=6.0)
-x = xs[5][1] + 0.9
-arrow(ax, (x, yc), (x + 2.0, yc))
-xf = x + 2.3
-x = vector(ax, xf, yc, 64, 5.2, "#E3E3E3")
-ax.text(xf - 0.25, yc - 2.9, "64", ha="right", va="top", fontsize=6.0)
+XV, XLIN, XLOG, XC, XMLP, XOUT = 34.4, 37.0, 42.2, 45.6, 47.8, 58.0   # shared columns for the three heads
 
-# tracer identity
-tid_x, tid_y = 25.0, 0.6
-box(ax, tid_x - 5.5, tid_y, 11.0, 2.8, "", fc="white", lw=0.8)
-ax.text(tid_x, tid_y + 1.95, "Tracer identity", ha="center", va="center", fontsize=6.4, fontweight="bold", zorder=7)
-ax.text(tid_x - 2.6, tid_y + 0.8, "FDG = 0", ha="center", va="center", fontsize=6.2, color=FDG_C, fontweight="bold",
-        zorder=7)
-ax.text(tid_x + 2.6, tid_y + 0.8, "FBP = 1", ha="center", va="center", fontsize=6.2, color=FBP_C,
-        fontweight="bold", zorder=7)
 
-# --- FiLM (green)
-cF = E.FILM
-ybus = 7.4
-box(ax, 6.0, 4.6, 8.0, 2.6, "Embedding 16\n→ Linear", fc=shade(cF, 1.6), ec=cF, fs=6.0, lw=0.9)
-ax.annotate("", xy=(10.0, 4.6), xytext=(tid_x - 5.5, tid_y + 1.4),
-            arrowprops=dict(arrowstyle="-|>", color=cF, lw=0.9, mutation_scale=6, shrinkA=0, shrinkB=0,
-                            connectionstyle="angle,angleA=180,angleB=-90,rad=0"))
-xm = [xs[i][0] + Wc(CH[i]) / 2 for i in range(5)]
-ax.plot([10.0, 10.0], [7.2, ybus + 1.0], color=cF, lw=0.9)
-ax.plot([10.0, xm[-1]], [ybus + 1.0, ybus + 1.0], color=cF, lw=0.9)
-for i in range(5):
-    arrow(ax, (xm[i], ybus + 1.0), (xm[i], bots[i] - 0.05), color=cF, lw=0.8, ms=5)
-ax.text(1.0, 5.9, "FiLM", ha="left", va="center", fontsize=6.8, color=cF, fontweight="bold")
-ax.text(15.0, ybus + 0.6, "γ, β per block:  h′ = (1 + γ) h + β", ha="left", va="top", fontsize=6.0, color=cF)
+def row(yc, name, col, desc):
+    """PET -> backbone -> 64 features; returns block positions and the right edge of the feature vector."""
+    ax.text(1.0, yc + 0.9, name, ha="left", va="center", fontsize=7.0, color=col, fontweight="bold")
+    ax.text(1.0, yc - 0.5, desc, ha="left", va="top", fontsize=5.6, color="#555555", linespacing=1.2)
+    box(ax, 10.6, yc - 1.2, 3.6, 2.4, "PET", fc="#F2F2F2", fs=6.0)
+    arrow(ax, (14.4, yc), (15.6, yc), ms=5)
+    xs, tops, bots = backbone(ax, 16.0, yc, GREY, labels=False, gap=1.35, sc=0.45)
+    for i, (a_, b_) in enumerate(xs):
+        ax.text((a_ + b_) / 2, tops[i] + 0.2, f"{i + 1}", ha="center", va="bottom", fontsize=5.4, color="#777777")
+    arrow(ax, (xs[5][1] + 0.4, yc), (XV - 0.15, yc), ms=5)
+    ax.text((xs[5][1] + XV) / 2, yc + 0.3, "GAP", ha="center", va="bottom", fontsize=5.6)
+    xr = vector(ax, XV, yc, 64, 3.6, "#E3E3E3")
+    ax.text(XV + 0.27, yc - 2.0, "64", ha="center", va="top", fontsize=5.6)
+    return xs, bots, xr
 
-# --- Feature fusion (gold)
-cX = E.FEAT
-xcf = xf + 7.0
-ax.add_patch(plt.Circle((xcf, yc), 0.8, fc="white", ec=cX, lw=1.0, zorder=4))
-ax.text(xcf, yc, "C", ha="center", va="center", fontsize=6.0, color=cX, fontweight="bold", zorder=5)
-arrow(ax, (x + 0.25, yc), (xcf - 0.85, yc), lw=0.8, ms=5)
-box(ax, xcf - 3.3, 4.6, 6.6, 2.6, "Embedding 8", fc=shade(cX, 1.6), ec=cX, fs=6.0, lw=0.9)
-ax.annotate("", xy=(xcf, 4.6), xytext=(tid_x + 5.5, tid_y + 1.9),
-            arrowprops=dict(arrowstyle="-|>", color=cX, lw=0.9, mutation_scale=6, shrinkA=0, shrinkB=0,
-                            connectionstyle="angle,angleA=0,angleB=-90,rad=0"))
-arrow(ax, (xcf, 7.2), (xcf, yc - 0.85), color=cX, lw=0.9, ms=5)
-box(ax, xcf + 2.0, yc - 1.7, 8.0, 3.4, "MLP\n72 → 32 → 2", fc=shade(cX, 1.6), ec=cX, fs=6.0, lw=0.9)
-arrow(ax, (xcf + 0.8, yc), (xcf + 2.0, yc), color=cX, lw=0.9, ms=5)
-ax.text(xcf + 6.0, yc + 2.1, "Feature fusion", ha="center", va="bottom", fontsize=6.8, color=cX, fontweight="bold")
 
-# --- Late fusion (grey, submitted model)
-cL = "#6B6B6B"
-yl = 23.0
-xv0 = xf + 0.27
-arrow(ax, (xv0, yc + 2.7), (xv0, yl - 1.0), lw=0.8, ms=5)
-box(ax, xv0 - 2.4, yl - 1.0, 4.8, 2.0, "Linear", fc="#F2F2F2", fs=6.0)
-xlg = xv0 + 3.4
-vector(ax, xlg, yl, 2, 1.8, "#F2F2F2")
-ax.text(xlg + 0.27, yl + 1.2, "logits", ha="center", va="bottom", fontsize=5.8)
-arrow(ax, (xv0 + 2.4, yl), (xlg - 0.05, yl), lw=0.8, ms=5)
-xcl = xcf
-ax.add_patch(plt.Circle((xcl, yl), 0.8, fc="white", ec=cL, lw=1.0, zorder=4))
-ax.text(xcl, yl, "C", ha="center", va="center", fontsize=6.0, color=cL, fontweight="bold", zorder=5)
-arrow(ax, (xlg + 0.6, yl), (xcl - 0.85, yl), lw=0.8, ms=5)
-box(ax, xcl + 2.0, yl - 1.7, 8.0, 3.4, "MLP\n10 → 32 → 2", fc="#EDEDED", ec=cL, fs=6.0, lw=0.9)
-arrow(ax, (xcl + 0.8, yl), (xcl + 2.0, yl), color=cL, lw=0.9, ms=5)
-ax.text(xcl + 6.0, yl + 2.1, "Late fusion", ha="center", va="bottom", fontsize=6.8, color=cL,
-        fontweight="bold")
-xe = xcl + 19.5
-box(ax, xe - 3.3, 4.6, 6.6, 2.6, "Embedding 8", fc="#EDEDED", ec=cL, fs=6.0, lw=0.9)
-ax.annotate("", xy=(xe, 4.6), xytext=(tid_x + 5.5, tid_y + 0.8),
-            arrowprops=dict(arrowstyle="-|>", color=cL, lw=0.9, mutation_scale=6, shrinkA=0, shrinkB=0,
-                            connectionstyle="angle,angleA=0,angleB=-90,rad=0"))
-ax.plot([xe, xe], [7.2, yl - 3.2], color=cL, lw=0.9)
-ax.plot([xe, xcl], [yl - 3.2, yl - 3.2], color=cL, lw=0.9)
-arrow(ax, (xcl, yl - 3.2), (xcl, yl - 0.85), color=cL, lw=0.9, ms=5)
-for yy in [yc, yl]:
-    x0 = xcl + 10.0
-    arrow(ax, (x0, yy), (x0 + 1.8, yy), lw=0.8, ms=5)
-    box(ax, x0 + 2.0, yy - 1.2, 5.0, 2.4, "P(AD)", fc=PAL["out"], bold=True, fs=6.6)
-ax.text(3.0, 27.0, "Same backbone, splits and hyperparameters as (a); C = concatenation",
-        ha="left", va="top", fontsize=6.0, style="italic", color="#555555", linespacing=1.25)
+def tracer_in(x, y, text, col, w=10.4):
+    """Tracer input box (bottom of each row); returns its top-centre."""
+    box(ax, x - w / 2, y, w, 1.9, text, fc=shade(col, 1.6), ec=col, fs=5.8, lw=0.9)
+    return x, y + 1.9
+
+
+def out(yc):
+    arrow(ax, (XOUT - 1.6, yc), (XOUT - 0.1, yc), ms=5)
+    box(ax, XOUT, yc - 1.1, 5.0, 2.2, "P(AD)", fc=PAL["out"], bold=True, fs=6.4)
+
+
+def concat(x, yc, col):
+    ax.add_patch(plt.Circle((x, yc), 0.7, fc="white", ec=col, lw=1.0, zorder=4))
+    ax.text(x, yc, "C", ha="center", va="center", fontsize=5.6, color=col, fontweight="bold", zorder=5)
+
+
+# --- row 1: FiLM, the tracer modulates every block
+cF, y1 = E.FILM, 22.6
+xs, bots, xr = row(y1, "FiLM", cF, "tracer enters\ninside the network,\nat every block")
+xm = [(a_ + b_) / 2 - 0.3 for a_, b_ in xs]
+ybus = y1 - 3.1
+ax.plot([xm[0], xm[-1]], [ybus, ybus], color=cF, lw=0.9)
+for i in range(6):
+    arrow(ax, (xm[i], ybus), (xm[i], bots[i] - 0.05), color=cF, lw=0.8, ms=4.5)
+tx, ty = tracer_in(XLIN + 7.0, ybus - 0.95, "Tracer → Embedding 16 → Linear\n(γ, β for each of the 6 blocks)", cF, w=14.6)
+ax.plot([xm[-1], tx - 7.3], [ybus, ybus], color=cF, lw=0.9)
+ax.text(xm[0], ybus - 0.35, "h′ = (1 + γ) h + β", ha="left", va="top", fontsize=5.6, color=cF)
+arrow(ax, (xr + 0.25, y1), (XLIN - 0.1, y1), ms=5)
+box(ax, XLIN, y1 - 0.9, 4.6, 1.8, "Linear", fc="#F2F2F2", fs=5.8)
+ax.plot([XLIN + 4.7, XOUT - 1.6], [y1, y1], color=INK, lw=0.8)
+ax.text((XLIN + 4.7 + XOUT) / 2, y1 + 0.3, "same head as (a)", ha="center", va="bottom", fontsize=5.6,
+        style="italic", color="#555555")
+out(y1)
+
+# --- row 2: feature fusion, the tracer is concatenated with the 64 features
+cX, y2 = E.FEAT, 13.6
+xs, bots, xr = row(y2, "Feature fusion", cX, "tracer enters after\nthe network, with the\n64 image features")
+concat(XC, y2, cX)
+arrow(ax, (xr + 0.25, y2), (XC - 0.75, y2), ms=5)
+tx, ty = tracer_in(XC, y2 - 4.4, "Tracer → Embedding 8", cX)
+arrow(ax, (XC, ty), (XC, y2 - 0.75), color=cX, lw=0.9, ms=5)
+ax.text(XC + 0.9, y2 - 1.4, "64 + 8 = 72", ha="left", va="top", fontsize=5.6, color=cX)
+box(ax, XMLP, y2 - 1.3, 8.6, 2.6, "MLP 72 → 32 → 2", fc=shade(cX, 1.6), ec=cX, fs=5.8, lw=0.9)
+arrow(ax, (XC + 0.75, y2), (XMLP - 0.05, y2), color=cX, ms=5)
+out(y2)
+
+# --- row 3: late fusion, the tracer is concatenated with the two logits
+cL, y3 = "#6B6B6B", 4.9
+xs, bots, xr = row(y3, "Late fusion", cL, "tracer enters at the\noutput, with the two\nimage logits")
+arrow(ax, (xr + 0.25, y3), (XLIN - 0.1, y3), ms=5)
+box(ax, XLIN, y3 - 0.9, 4.6, 1.8, "Linear", fc="#F2F2F2", fs=5.8)
+vector(ax, XLOG, y3, 2, 1.6, "#F2F2F2")
+arrow(ax, (XLIN + 4.7, y3), (XLOG - 0.05, y3), ms=5)
+ax.text(XLOG + 0.27, y3 + 1.0, "logits", ha="center", va="bottom", fontsize=5.6)
+concat(XC, y3, cL)
+arrow(ax, (XLOG + 0.6, y3), (XC - 0.75, y3), ms=5)
+tx, ty = tracer_in(XC, y3 - 4.4, "Tracer → Embedding 8", cL)
+arrow(ax, (XC, ty), (XC, y3 - 0.75), color=cL, lw=0.9, ms=5)
+ax.text(XC + 0.9, y3 - 1.4, "2 + 8 = 10", ha="left", va="top", fontsize=5.6, color=cL)
+box(ax, XMLP, y3 - 1.3, 8.6, 2.6, "MLP 10 → 32 → 2", fc="#EDEDED", ec=cL, fs=5.8, lw=0.9)
+arrow(ax, (XC + 0.75, y3), (XMLP - 0.05, y3), color=cL, ms=5)
+out(y3)
+for yy in (17.9, 8.7):   # light separators between the three models
+    ax.plot([1.0, 69.0], [yy, yy], color="#CCCCCC", lw=0.5, ls=(0, (4, 3)))
 
 # ============================================================== (c) comparators
 ax = fig.add_axes([0.0, 0.0, 1.0, HC / fig.get_figheight()])

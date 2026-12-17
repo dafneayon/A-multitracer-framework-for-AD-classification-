@@ -47,6 +47,22 @@ mt.to_csv(os.path.join(OUT, "metrics_visit_label.csv"), index=False)
 # subgroups by sex and age (cohort median)
 med = cl.age.median()
 cl["age_group"] = np.where(cl.age < med, f"< {med:.0f}", f"≥ {med:.0f}")
+
+# participant-level bootstrap CI (separate generator, so the other results do not change)
+rng_sg = np.random.default_rng(A.SEED)
+
+
+def rep_ci(meta, M):
+    y, subj, X = meta.class_label.values, meta.subject_id.values, M.values
+    est = A.rep_metrics(y, X)
+    bs = [A.rep_metrics(y[i], X[i]) for i in A.boot_indices(subj, N_BOOT, rng_sg)]
+    out = {}
+    for k, v in est.items():
+        lo, hi = A.ci([b[k] for b in bs])
+        out.update({k: v, f"{k}_lo": lo, f"{k}_hi": hi})
+    return out
+
+
 sg = []
 for m, p in preds.items():
     q = p.merge(cl[["image_id", "sex", "age_group"]], on="image_id")
@@ -55,7 +71,7 @@ for m, p in preds.items():
             M = A.oof_matrix(s)
             meta = s.drop_duplicates("image_id").set_index("image_id").loc[M.index]
             sg.append(dict(model_name=m, tracer_name=tr, variable=var, group=g, n=len(meta), n_ad=int(meta.class_label.sum()),
-                           **A.rep_metrics(meta.class_label.values, M.values)))
+                           **rep_ci(meta, M)))
 sg = pd.DataFrame(sg)
 sg.to_csv(os.path.join(OUT, "subgroups_sex_age.csv"), index=False)
 
