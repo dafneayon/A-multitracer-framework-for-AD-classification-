@@ -251,7 +251,7 @@ def main(a):
                 c = compare(jm, sm, tr, preds, a.boot, rng)
                 c["comp_type"] = "primary" if jm == "late_fusion" else "secondary"
                 comps.append(c)
-    for jm in ["late_fusion", "feature_fusion", "film"]:  # ablation of the tracer indicator (R1-1a)
+    for jm in ["late_fusion", "feature_fusion", "film"]:  # ablation of the tracer indicator
         for tr in SINGLE:
             if jm in preds and "pooled" in preds:
                 c = compare(jm, "pooled", tr, preds, a.boot, rng)

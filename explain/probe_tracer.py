@@ -1,4 +1,4 @@
-"""Linear probe (R1-1d): do the 64 features of the CNN encode the tracer, even though the pooled model does not receive it?
+"""Linear probe: do the 64 features of the CNN encode the tracer, even though the pooled model does not receive it?
 Per split: logistic regression (stratified 5-fold cross-validation within the test set, so that training data of the
 CNN are not reused) predicting the tracer from the features. The diagnosis within each tracer is also probed as a
 reference."""

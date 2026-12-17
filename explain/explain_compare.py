@@ -1,13 +1,13 @@
 """
-Comparison of the attributions of the pooled and single-tracer models (R1-5e) and attributions of the errors of the
-pooled model (R2-8).
+Comparison of the attributions of the pooled and single-tracer models and attributions of the errors of the
+pooled model.
 
 1. Regional AD−CN profile (IG density in 110 regions) of the pooled model and of the single-tracer model of the same
    tracer: Spearman correlation between them (also per repetition), compared with the reproducibility of the pooled model.
 2. Per scan: Spearman correlation between the 110 regional attributions of the pooled and single-tracer models for the
    same scan and repetition, vs. pooled vs. pooled in different repetitions of the same scan.
 3. Voxel-wise correlation of the AD−CN maps (within the brain).
-4. R2-8: regional profiles of the false negatives and false positives of the pooled model vs. TP and TN.
+4. Regional profiles of the false negatives and false positives of the pooled model vs. TP and TN.
 Outputs: explain/out/SUMMARY_specialist_comparison.md, region_comparison_<tr>.csv, maps_pooled_vs_specialist.png
 """
 import itertools
@@ -39,7 +39,7 @@ def dens(df):
 
 
 P = dens(pd.read_csv(os.path.join(E, "regional_ig.csv")))
-md = ["# Attributions of pooled vs. the specialists (R1-5e) and of the errors (R2-8)", ""]
+md = ["# Attributions of pooled vs. the specialists and of the errors", ""]
 fig, ax = plt.subplots(2, 2, figsize=(10, 9))
 for i, (tr, sm) in enumerate(SPEC.items()):
     S = dens(pd.read_csv(os.path.join(E, f"regional_ig_{sm}.csv")))
@@ -84,7 +84,7 @@ for i, (tr, sm) in enumerate(SPEC.items()):
            "| Region | Rank pooled | Rank specialist |", "|---|---|---|"]
     md += [f"| {r.region} | {r.rank_pooled} | {r.rank_specialist} |" for r in top.sort_values("rank_pooled").head(10).itertuples()]
     md.append("")
-    # R2-8: errors
+    # errors
     p2 = p.copy()
     p2["res"] = np.select([(p2.dx == "AD") & (p2.correct == 1), p2.dx == "AD", p2.correct == 1], ["TP", "FN", "TN"], "FP")
     g = p2.groupby("res")

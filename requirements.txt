@@ -1,4 +1,4 @@
-# Versions used for the revised analysis (Python 3.10). dcm2niix v1.0.20261029 is also required.
+# Versions used for the analysis (Python 3.10). dcm2niix v1.0.20261029 is also required.
 torch==2.5.1
 monai==1.5.1
 numpy==1.26.4

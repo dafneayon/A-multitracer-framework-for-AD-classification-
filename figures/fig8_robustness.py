@@ -1,7 +1,7 @@
 """
-Fig. 8 — Robustness. (a, b) Learning curve (R1-4b): out-of-sample AUROC (5 folds of repetition 0) when training
+Fig. 8 — Robustness. (a, b) Learning curve: out-of-sample AUROC (5 folds of repetition 0) when training
 with 10–100% of the participants of one tracer; the pooled model keeps the other tracer complete; the single-tracer
-models are trained with the same number of optimization steps. (c, d) Unseen manufacturer (R1-7b, R2-1): AUROC on all
+models are trained with the same number of optimization steps. (c, d) Unseen manufacturer: AUROC on all
 scans of the manufacturer excluded from training (mean of 3 seeds) and, as a reference, the AUROC of those scans within
 the main cross-validation. Below, Δ (pooled − single-tracer) with 95% CI from the participant bootstrap.
 """

@@ -1,5 +1,5 @@
 """
-Integrated Gradients of the single-tracer models fdg and amy (R1-5e: "the same maps for the single-tracer baselines").
+Integrated Gradients of the single-tracer models fdg and amy, for comparison with the maps of the pooled model.
 
 Same method as explain_pooled.py (IG with 32 steps, AD log-odds, reference = mean of the CN training scans of the
 same tracer and split; each scan explained by the model of the split in which it was tested; 25 splits).

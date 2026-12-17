@@ -1,7 +1,7 @@
 """
 Analyses with clinical data from ADNIMERGE (cohort/clinical_by_scan.csv).
 
-1) Label sensitivity (R1-3b/c; exploratory): the main comparisons are repeated after excluding from the TEST set
+1) Label sensitivity (exploratory): the main comparisons are repeated after excluding from the TEST set
    the scans whose diagnosis at the visit (±180 days) does not match the label (CN with MCI/dementia at the visit,
    AD with MCI) and the scans without a visit within ±180 days. The models are NOT retrained.
 2) Subgroups by sex and age (planned in the pre-registration "when available"): metrics per model.

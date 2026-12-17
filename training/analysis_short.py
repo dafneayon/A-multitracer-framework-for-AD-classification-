@@ -1,17 +1,17 @@
 """
-Short analyses requested by the reviewers (exploratory). Outputs in analysis/suvr/short/.
+Short complementary analyses (exploratory). Outputs in analysis/suvr/short/.
 
-1. R1-5d: is "more focal" vs "more diffuse" real or an effect of the scale? Permutation test at the REGIONAL level
+1. Is "more focal" vs "more diffuse" real or an effect of the scale? Permutation test at the REGIONAL level
    (110 regions; the per-scan maps were not saved, so it is not voxel-wise) on the correctly classified AD scans:
    (a) focality = Gini coefficient of the regional |IG| normalized per scan (invariant to magnitude);
    (b) normalized profile per region, FDG vs florbetapir, with max-T correction (FWE).
    The tracer labels are permuted per PARTICIPANT (participants with both tracers keep their dependence).
-2. Minor comment 12: combining the two predictions of participants with FDG and florbetapir from the same visit
+2. Combining the two predictions of participants with FDG and florbetapir from the same visit
    (242 pairs): participant-level AUROC of FDG alone, florbetapir alone and the mean, for the pooled model and for
    the two single-tracer models; bootstrap CI.
-3. R2-7: training vs validation loss at the selected epoch, validation vs test AUROC.
-4. R2-2: characteristics per partition (train / validation / test) across the 25 splits.
-5. R1-3a / R2-1: scans per scanner model × tracer × diagnosis.
+3. Training vs validation loss at the selected epoch, validation vs test AUROC.
+4. Characteristics per partition (train / validation / test) across the 25 splits.
+5. Scans per scanner model × tracer × diagnosis.
 """
 import glob
 import json
@@ -29,9 +29,9 @@ N_BOOT, N_PERM = int(os.environ.get("N_BOOT", 2000)), int(os.environ.get("N_PERM
 rng = np.random.default_rng(A.SEED)
 df = pd.read_csv(os.path.join(B, "df_both_v2.csv"))
 cl = pd.read_csv(os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "cohort/clinical_by_scan.csv"))
-md = ["# Short analyses (R1-5d, minor 12, R2-7, R2-2, R1-3a/R2-1)", ""]
+md = ["# Short analyses", ""]
 
-# ---------------------------------------------------------------- 1) R1-5d
+# ---------------------------------------------------------------- 1)
 E = os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "explain/out")
 reg = pd.read_csv(os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "templates/atlas/atlas_regions.csv"))
 cols = [f"r{l:03d}" for l in reg.label]
@@ -84,7 +84,7 @@ null_max = np.array(null_max)
 p_fwe = np.array([(1 + np.sum(null_max >= abs(v))) / (N_PERM + 1) for v in obs_r])
 rr = reg.assign(diff_FDG_minus_AV45=obs_r, p_fwe=p_fwe).sort_values("p_fwe")
 rr.to_csv(os.path.join(OUT, "region_permutation_FDG_vs_AV45.csv"), index=False)
-md += ["## 1. R1-5d: focality of the attributions, FDG vs. florbetapir (correctly classified AD, pooled)", "",
+md += ["## 1. focality of the attributions, FDG vs. florbetapir (correctly classified AD, pooled)", "",
        f"n = {lab.sum()} FDG and {(~lab).sum()} florbetapir scans; {N_PERM} participant-level permutations. "
        "Each profile is normalized per scan (sum of regional |IG| = 1), so the global magnitude has no influence.", "",
        "| Measure | FDG | Florbetapir | Difference | p (permutation) |", "|---|---|---|---|---|",
@@ -95,7 +95,7 @@ md += ["## 1. R1-5d: focality of the attributions, FDG vs. florbetapir (correctl
 md += [f"| {r.region} | {r.diff_FDG_minus_AV45:+.4f} | {r.p_fwe:.3g} |" for r in rr.head(12).itertuples()]
 md.append("")
 
-# ---------------------------------------------------------------- 2) minor comment 12
+# ---------------------------------------------------------------- 2) combining tracers
 pairs = pd.read_csv(os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "cohort/same_visit_pairs.csv"))
 preds, _ = A.load("suvr")
 
@@ -116,7 +116,7 @@ mats["specialists · mean of both"] = (mats["specialists · FDG"] + mats["specia
 idx = list(A.boot_indices(np.arange(len(y)), N_BOOT, rng))
 res = {k: A.rep_metrics(y, M) for k, M in mats.items()}
 f_auc = lambda M, i: np.mean([A.auc(y[i], M[i, r]) for r in range(M.shape[1])])
-md += ["## 2. Minor 12: combining FDG and florbetapir from the same visit", "",
+md += ["## 2. Combining FDG and florbetapir from the same visit", "",
        f"{len(y)} participants ({y.sum()} AD, {len(y) - y.sum()} CN) with both scans from the same visit (median "
        f"{pairs.days.median():.0f} days between scans). Out-of-sample predictions; both scans of a participant are "
        "always in the same fold.", "", "| Input | AUROC [95% CI] | Accuracy | Sens. | Spec. |", "|---|---|---|---|---|"]
@@ -132,7 +132,7 @@ for fam in ["pooled", "specialists"]:
               f"[{lo:+.3f}, {hi:+.3f}]")
 md.append("")
 
-# ---------------------------------------------------------------- 3) R2-7
+# ---------------------------------------------------------------- 3)
 rows = []
 for m in ["fdg", "amy", "pooled", "late_fusion", "feature_fusion", "film"]:
     for d in sorted(glob.glob(os.path.join(B, "runs", f"{m}_suvr", "split*"))):
@@ -147,14 +147,14 @@ for m in ["fdg", "amy", "pooled", "late_fusion", "feature_fusion", "film"]:
 ov = pd.DataFrame(rows)
 ov.to_csv(os.path.join(OUT, "overfitting_by_split.csv"), index=False)
 q = lambda x: f"{x.median():.3f} [{x.quantile(.25):.3f}–{x.quantile(.75):.3f}]"
-md += ["## 3. R2-7: training vs. validation vs. test (median [IQR] over 25 splits)", "",
+md += ["## 3. training vs. validation vs. test (median [IQR] over 25 splits)", "",
        "| Model | Selected epoch | Train loss | Val loss | Val AUROC | Test AUROC |", "|---|---|---|---|---|---|"]
 for m, g2 in ov.groupby("model_name", sort=False):
     md.append(f"| {m} | {g2.best_epoch.median():.0f} | {q(g2.train_loss)} | {q(g2.val_loss)} | {q(g2.val_auroc)} | {q(g2.test_auroc)} |")
 md += ["", "The training loss is the epoch mean with dropout active, so it is not directly comparable "
        "to the validation loss; the relevant overfitting indicator is val AUROC ≈ test AUROC.", ""]
 
-# ---------------------------------------------------------------- 4) R2-2
+# ---------------------------------------------------------------- 4)
 sp = pd.read_csv(os.path.join(B, "splits_v2.csv"))
 x = sp.merge(df[["subject_id", "image_id", "tracer", "dx"]], on="subject_id").merge(
     cl[["image_id", "age", "sex", "MMSE_visit", "amyloid_positive_subject"]], on="image_id", how="left")
@@ -165,7 +165,7 @@ for (s, p_, tr), g2 in x.groupby(["split_id", "partition", "tracer"]):
                      mmse=g2.MMSE_visit.mean()))
 part = pd.DataFrame(part)
 part.to_csv(os.path.join(OUT, "characteristics_by_partition.csv"), index=False)
-md += ["## 4. R2-2: characteristics per partition (mean [min–max] over 25 splits)", "",
+md += ["## 4. characteristics per partition (mean [min–max] over 25 splits)", "",
        "| Tracer | Partition | Participants | Scans | % AD | Age | % female | MMSE |", "|---|---|---|---|---|---|---|---|"]
 rg = lambda v, f="{:.1f}": f"{f.format(v.mean())} [{f.format(v.min())}–{f.format(v.max())}]"
 for (tr, p_), g2 in part.groupby(["tracer_name", "partition_name"]):

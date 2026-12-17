@@ -1,5 +1,5 @@
 """
-Non-deep-learning baselines (R1-4a), with the same 25 splits as the CNNs (splits_v2.csv) and the same prediction
+Non-deep-learning baselines, with the same 25 splits as the CNNs (splits_v2.csv) and the same prediction
 format (runs/<model>_suvr/splitXX/predictions.csv), so that they can be compared with analysis_v2.
 
 Each baseline is fitted separately for each tracer (a linear model cannot share weights between FDG and

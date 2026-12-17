@@ -1,5 +1,5 @@
 """
-Fig. 9 (new; R1-6c, R2-4, R2-8) — Calibration, stability across splits and characterization of errors.
+Fig. 9 — Calibration, stability across splits and characterization of errors.
 (a, b) Reliability diagrams per tracer (test, 25 splits pooled) for all models.
 (c, d) Sensitivity per split (threshold 0.5) for all models; the failed late-fusion run is labelled.
 (e, f) Error rate of the pooled model per subgroup (Wilson 95% CI), separately for AD (false negatives) and CN (false

@@ -1,13 +1,12 @@
 """
-Errors, predictive values, thresholds and calibration per tracer (R2-4, R2-8, R1-6c). Exploratory.
+Errors, predictive values, thresholds and calibration per tracer. Exploratory.
 
-1. R2-4: sensitivity, specificity, PPV, NPV and accuracy with 95% CI (participant bootstrap), at two thresholds:
-   0.5 (as in the main analysis) and one selected on the VALIDATION set per tracer and split (Youden), as suggested
-   in R1-6c.
-2. R2-8: pooled confusion matrix (OOF, mean per repetition) and characterization of the false positives and
+1. Sensitivity, specificity, PPV, NPV and accuracy with 95% CI (participant bootstrap), at two thresholds:
+   0.5 (as in the main analysis) and one selected on the VALIDATION set per tracer and split (Youden).
+2. Pooled confusion matrix (OOF, mean per repetition) and characterization of the false positives and
    negatives of the pooled model: age, sex, MMSE, CDR-SB, amyloid status, diagnosis at the visit, period and
    manufacturer; error rate per subgroup with Fisher's exact test (within AD and within CN).
-3. R1-6c: search for failed runs (sensitivity or specificity < 0.30 in a split and tracer, on the test or
+3. Search for failed runs (sensitivity or specificity < 0.30 in a split and tracer, on the test or
    validation set), score distribution per tracer, reliability diagrams and Brier score per tracer, and stability
    of the validation threshold across splits.
 Outputs: analysis/suvr/errors/
@@ -70,7 +69,7 @@ def bin_metrics(y, H):
     return {k: float(np.nanmean(v)) for k, v in out.items()}
 
 
-# ---------------------------------------------------------------- 1) R2-4
+# ---------------------------------------------------------------- 1)
 rows, conf = [], []
 for m, p in allp.items():
     te = p[p.partition == "test"].merge(thr, left_on=["split", "tracer"], right_on=["split", "tracer"], how="left")
@@ -98,7 +97,7 @@ met.to_csv(os.path.join(OUT, "metrics_ppv_npv_threshold.csv"), index=False)
 conf = pd.DataFrame(conf)
 conf.to_csv(os.path.join(OUT, "confusion_matrix_counts.csv"), index=False)
 
-# ---------------------------------------------------------------- 2) R2-8 errors of the pooled model
+# ---------------------------------------------------------------- 2) errors of the pooled model
 te = allp["pooled"][allp["pooled"].partition == "test"].copy()
 te["pred"] = (te.prob_ad >= 0.5).astype(int)
 te["error"] = (te.pred != te.class_label).astype(int)
@@ -152,7 +151,7 @@ for tr in ["FDG", "AV45"]:
 rates = pd.DataFrame(rates)
 rates.to_csv(os.path.join(OUT, "error_rate_subgroups_pooled.csv"), index=False)
 
-# ---------------------------------------------------------------- 3) R1-6c
+# ---------------------------------------------------------------- 3)
 per = []
 for m, p in allp.items():
     for (s, part, tr), q in p.groupby(["split", "partition", "tracer"]):
@@ -204,7 +203,7 @@ plt.close()
 
 # ---------------------------------------------------------------- summary
 f3 = lambda r, k: f"{r[k]:.3f} [{r[k + '_lo']:.3f}, {r[k + '_hi']:.3f}]"
-md = ["# Errors, predictive values, thresholds and calibration (R2-4, R2-8, R1-6c)", "",
+md = ["# Errors, predictive values, thresholds and calibration", "",
       "## 1. Metrics at the operating point (mean of 5 repeats; 95% CI from participant bootstrap)", "",
       "| Model | Tracer | Threshold | Sens. | Spec. | PPV | NPV | Accuracy |", "|---|---|---|---|---|---|---|---|"]
 md += [f"| {r.model_name} | {r.tracer_name} | {r.threshold} | {f3(r, 'sens')} | {f3(r, 'spec')} | {f3(r, 'ppv')} | {f3(r, 'npv')} | "

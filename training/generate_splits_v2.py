@@ -1,5 +1,5 @@
 """
-Splits shared by ALL models (response to R1-2b): repeated stratified cross-validation at the participant
+Splits shared by ALL models: repeated stratified cross-validation at the participant
 level, 5 repetitions × 5 folds = 25 splits.
 
 - Unit: participant (their FDG and AV45 scans always fall in the same partition).

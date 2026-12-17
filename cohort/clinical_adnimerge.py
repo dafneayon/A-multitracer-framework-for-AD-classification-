@@ -1,5 +1,5 @@
 """
-Clinical data per scan from ADNIMERGE (R1-3b/c, R2-10).
+Clinical data per scan from ADNIMERGE.
 
 - Age at scan = AGE (age at the baseline visit) + (scan date − EXAMDATE_bl) / 365.25.
 - Sex, education, APOE4 and DX_bl: constant per participant.

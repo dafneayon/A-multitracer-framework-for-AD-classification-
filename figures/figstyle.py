@@ -1,7 +1,7 @@
 """
-Common style of the figures of the revised article (JMI-260582).
+Common style of the figures of the article.
 
-Keeps the style of the submitted version: blue #6E9BC9 for the multi-tracer model (now pooled) and red #CD6975
+Blue #6E9BC9 for the pooled (proposed) model and red #CD6975
 for the single-tracer models; DejaVu Sans; axes without top/right spines; brain maps over the MNI152 T1 template
 with a black background; pastel palette of the architecture diagram.
 JMI requirements: white background, no shaded grid, 300–600 ppi, lines ≥ 0.5 pt, text ≥ 8 pt at final size,
@@ -17,8 +17,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 OUT = os.path.join(os.environ.get("DATA_ROOT", os.path.expanduser("~/data_v2")), "figures/out")
 os.makedirs(OUT, exist_ok=True)
 
-# colours of the submitted version
-POOLED = "#6E9BC9"       # multi-tracer model -> pooled (proposed model)
+# model colours
+POOLED = "#6E9BC9"       # pooled (proposed model)
 SINGLE = "#CD6975"       # single-tracer models
 EDGE_P, EDGE_S = "#4F7AA8", "#A94D59"
 # models with a tracer indicator (ablations): neutral/complementary tones, distinguishable in grey by marker

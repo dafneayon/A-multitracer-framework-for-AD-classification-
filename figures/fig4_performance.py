@@ -1,6 +1,6 @@
 """
 Fig. 4 — Performance per split (25 = 5 repetitions × 5 folds) of the pooled model and of the single-tracer model of
-each tracer, in the style of Fig. 3 of the submitted version (blue/red boxes, 4 metrics). The points of each split
+each tracer (blue/red boxes, 4 metrics). The points of each split
 are added (texture in addition to colour); the AUROC of the other models is shown in Fig. 5.
 Threshold 0.5, metrics on the test set of each split.
 """

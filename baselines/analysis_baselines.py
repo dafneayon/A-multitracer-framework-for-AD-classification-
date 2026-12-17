@@ -1,5 +1,5 @@
 """
-Comparison of CNNs vs. non-deep-learning baselines (R1-4a). EXPLORATORY analysis (not part of the pre-registration);
+Comparison of CNNs vs. non-deep-learning baselines. EXPLORATORY analysis (not part of the pre-registration);
 uses exactly the same methods as analysis_v2 (participant bootstrap, DeLong, McNemar, Nadeau–Bengio).
 Output: training/analysis/suvr/baselines/{metrics_baselines.csv, comparisons_baselines.csv, SUMMARY_baselines.md}
 """
@@ -40,7 +40,7 @@ cp = pd.DataFrame(rows)
 cp.to_csv(os.path.join(OUT, "comparisons_baselines.csv"), index=False)
 
 f = lambda v, lo, hi: f"{v:.3f} [{lo:.3f}, {hi:.3f}]"
-md = ["# CNN vs. non-deep-learning baselines (exploratory, R1-4a)", "", f"Bootstrap: {N_BOOT} participant-level replicates.", "",
+md = ["# CNN vs. non-deep-learning baselines (exploratory)", "", f"Bootstrap: {N_BOOT} participant-level replicates.", "",
       "| Model | Tracer | AUROC | Accuracy | Sensitivity | Specificity | Brier |", "|---|---|---|---|---|---|---|"]
 md += [f"| {r.model_name} | {r.tracer_name} | {f(r.auroc, r.auroc_lo, r.auroc_hi)} | {f(r.acc, r.acc_lo, r.acc_hi)} | "
        f"{f(r.sens, r.sens_lo, r.sens_hi)} | {f(r.spec, r.spec_lo, r.spec_hi)} | {f(r.brier, r.brier_lo, r.brier_hi)} |"

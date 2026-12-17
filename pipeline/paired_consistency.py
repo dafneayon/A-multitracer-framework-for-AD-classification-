@@ -1,5 +1,5 @@
 """
-Consistency of the FDG and AV45 registrations in the same participant and visit (response to R1-7a).
+Consistency of the FDG and AV45 registrations in the same participant and visit.
 
 Idea: FDG and AV45 scans from the same visit show the same anatomy. If both registrations to the template were
 perfect, a template point x would fall on the SAME anatomical point in the two native images.

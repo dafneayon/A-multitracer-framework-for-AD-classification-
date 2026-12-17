@@ -1,5 +1,5 @@
 """
-Regional atlas for the baselines (R1-4a) and the explainability analysis (R1-5), on the PET template grid (200×215×180).
+Regional atlas for the baselines and the explainability analysis, on the PET template grid (200×215×180).
 - Harvard–Oxford cortical (maxprob thr25, 1 mm, split by hemisphere): 96 regions.
 - Harvard–Oxford subcortical: 14 grey-matter regions (thalamus, caudate, putamen, pallidum, hippocampus, amygdala,
   accumbens, ×2). White matter, whole cortex, ventricles and brainstem are excluded.

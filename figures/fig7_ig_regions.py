@@ -1,5 +1,5 @@
 """
-Fig. 7 — Regional quantification of the attributions (R1-5b, R1-5e) and validity checks (R1-5e: randomization).
+Fig. 7 — Regional quantification of the attributions and validity checks (model randomization).
 (a, b) 12 regions with the largest AD − CN attribution of the pooled model, next to those of the single-tracer model
        (IG density per voxel, normalized to the pooled maximum for each tracer), Harvard–Oxford atlas (110 regions).
 (c, d) Complete regional profile (110 regions) of the pooled vs. the single-tracer model, with Spearman ρ.

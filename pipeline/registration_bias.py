@@ -1,5 +1,5 @@
 """
-Does the registration depend on the diagnosis or on the amyloid status? (response to R1-7a)
+Does the registration depend on the diagnosis or on the amyloid status?
 
 Compares registration quality/deformation metrics between AD and CN, and between A+ and A−,
 for FDG (PET template) and AV45 in pass 1 (PET template) and pass 2 (AV45 template).

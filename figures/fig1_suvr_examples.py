@@ -1,7 +1,6 @@
 """
 Fig. 1 — Examples of preprocessed SUVR images (coronal, sagittal, axial) per tracer and diagnosis.
-Fixes: panel labels (c) and (d) visible (minor comment 6), and shows the common pipeline (mask → smoothing) for both
-tracers (R1-7d). Cases chosen objectively: an amyloid-positive AD participant and an amyloid-negative CN participant
+Shows the common pipeline (mask → smoothing) for both tracers. Cases chosen objectively: an amyloid-positive AD participant and an amyloid-negative CN participant
 with FDG and florbetapir from the same visit, closest to the median of their group in the meta-ROI SUVR (FDG) and the
 cortical SUVR (florbetapir), both correctly classified by the pooled model.
 """

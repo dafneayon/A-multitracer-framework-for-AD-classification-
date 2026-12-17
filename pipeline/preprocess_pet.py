@@ -1,5 +1,5 @@
 """
-PET preprocessing pipeline v2 (FDG and florbetapir/AV45) — revision of JMI-260582.
+PET preprocessing pipeline (FDG and florbetapir/AV45).
 All parameters are in the PARAMS dictionary and are documented in PREPROCESSING.md.
 
 Steps (identical for both tracers, except for the time window and the reference region):

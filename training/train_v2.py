@@ -1,23 +1,23 @@
 """
-Training v2 (revision of JMI-260582). One split (from splits_v2.csv) and one model per run.
+Training. One split (from splits_v2.csv) and one model per run.
 
 Models (--model), all with the same SFCN backbone and hyperparameters:
   fdg            SFCN trained on FDG only
   amy            SFCN trained on florbetapir only
-  pooled         SFCN trained on both tracers, WITHOUT a tracer indicator            (R1-1a)
-  late_fusion    model of the submitted paper: SFCN logits + tracer embedding -> MLP  (original model)
-  feature_fusion 64-d SFCN features + tracer embedding -> MLP                        (R1-1c)
-  film           the tracer modulates each convolutional block (FiLM)                (R1-1c, R1-4c)
+  pooled         SFCN trained on both tracers, WITHOUT a tracer indicator
+  late_fusion    SFCN logits + tracer embedding -> MLP
+  feature_fusion 64-d SFCN features + tracer embedding -> MLP
+  film           the tracer modulates each convolutional block (FiLM)
 
-Changes with respect to the original code (and the reviewer comment they address):
-  - splits shared by all models, at the participant level (R1-2b)
-  - same maximum number of epochs, patience, lr, weight decay and batch size for all models (R1-6a, R1-6b)
-  - dropout on the 64-feature vector, not on the 2 logits (R1-8d)
-  - intensity: SUVR / 2.5 clipped to [0, 1] (common fixed constant) instead of ScaleIntensity (R1-8c);
-    --intensity scaleintensity reproduces the original behaviour as a sensitivity analysis
-  - logits, probabilities, 64-d features and stopping epoch are saved per scan (R1-2, R1-1d, R1-6c)
-  - decision threshold selected on validation per tracer (Youden), in addition to the default 0.5 (R1-6c)
-  - models trained on both tracers: each training batch contains half FDG and half AV45 scans (R1-6d); the
+Design choices:
+  - splits shared by all models, at the participant level
+  - same maximum number of epochs, patience, lr, weight decay and batch size for all models
+  - dropout on the 64-feature vector, not on the 2 logits
+  - intensity: SUVR / 2.5 clipped to [0, 1] (common fixed constant) instead of ScaleIntensity;
+    --intensity scaleintensity uses per-scan min–max scaling as a sensitivity analysis
+  - logits, probabilities, 64-d features and stopping epoch are saved per scan
+  - decision threshold selected on validation per tracer (Youden), in addition to the default 0.5
+  - models trained on both tracers: each training batch contains half FDG and half AV45 scans; the
     classes are not balanced (the per-tracer validation threshold corrects the calibration)
 
 Usage: python train_v2.py --model late_fusion --split_id 0 [--intensity suvr|scaleintensity]
@@ -119,7 +119,7 @@ def make_transforms(intensity):
 
 
 class BalancedTracerBatchSampler(torch.utils.data.Sampler):
-    """Each batch contains half FDG and half AV45 scans (R1-6d). In each epoch all scans of the majority tracer
+    """Each batch contains half FDG and half AV45 scans. In each epoch all scans of the majority tracer
     are used; the minority tracer is shuffled and reused (resampled) to match it."""
 
     def __init__(self, tracers, batch_size, seed):

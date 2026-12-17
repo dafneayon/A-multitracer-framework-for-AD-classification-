@@ -1,11 +1,11 @@
 """
-Fig. 6 — Attribution maps (Integrated Gradients), AD − CN, on axial slices over the MNI152 T1 template, in the style
-of Fig. 4 of the submitted version (black background, L/R, z in MNI mm, colour bar).
-Rows: (a) pooled · FDG, (b) single-tracer FDG, (c) pooled · florbetapir, (d) single-tracer florbetapir (R1-5e).
+Fig. 6 — Attribution maps (Integrated Gradients), AD − CN, on axial slices over the MNI152 T1 template,
+with a black background (L/R, z in MNI mm, colour bar).
+Rows: (a) pooled · FDG, (b) single-tracer FDG, (c) pooled · florbetapir, (d) single-tracer florbetapir.
 Map = mean over AD scans − mean over CN scans of the IG attribution (AD log-odds per voxel), each scan explained by
 the model of the split in which it was tested, averaged over the 5 repetitions. Resampled from 128³ to the 1 mm grid
 (linear interpolation). Common scale per tracer (pooled and single-tracer models share the scale); display threshold
-= 20% of the 99.5th percentile of |attribution| of the tracer (R1-5c). Red: towards AD; blue: towards CN.
+= 20% of the 99.5th percentile of |attribution| of the tracer. Red: towards AD; blue: towards CN.
 """
 import os
 

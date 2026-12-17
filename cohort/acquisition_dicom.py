@@ -1,5 +1,5 @@
 """
-Acquisition and reconstruction parameters per scan from the DICOM header (R2-1): injected dose, duration and
+Acquisition and reconstruction parameters per scan from the DICOM header: injected dose, duration and
 number of frames, reconstruction method, kernel, attenuation/scatter correction, voxel size.
 The first file of each series is read (and the frames are counted). Outputs: cohort/acquisition_dicom.csv, ACQUISITION.md
 """

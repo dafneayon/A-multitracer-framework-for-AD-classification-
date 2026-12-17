@@ -1,5 +1,5 @@
 """
-Summary of the explainability of the pooled model (R1-5), from the output of explain_pooled.py.
+Summary of the explainability of the pooled model, from the output of explain_pooled.py.
 
 Main measure per region: difference in IG density (IG per voxel) between AD and CN, in AD log-odds.
 With a linear approximation, IG ≈ x·w, so the AD−CN difference is positive in the regions the model uses to

@@ -1,5 +1,5 @@
 """
-Explainability of the proposed (pooled) model (R1-5).
+Explainability of the proposed (pooled) model.
 
 Method: Integrated Gradients (Sundararajan et al., 2017; Captum), 32 steps, target = AD log-odds
 (logit_AD − logit_CN). Reference = mean image of the CN scans of the TRAINING set of that split and of the same

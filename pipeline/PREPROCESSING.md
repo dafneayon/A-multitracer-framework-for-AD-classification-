@@ -1,14 +1,13 @@
-# PET preprocessing pipeline v2 (revision of JMI-260582)
+# PET preprocessing pipeline
 
-Script: `preprocess_pet.py` (parameters in the `PARAMS` dictionary). This pipeline replaces the original one,
-whose parameters were not preserved; **all scans (original cohort and new ones) are reprocessed with it**,
-so that no processing difference is aligned with the diagnosis.
+Script: `preprocess_pet.py` (parameters in the `PARAMS` dictionary). **All scans are processed with this
+pipeline**, with identical steps for both tracers, so that no processing difference is aligned with the diagnosis.
 
 ## Inputs
 | Resource | File | Source |
 |---|---|---|
-| Template | `templates/MNI152_PET_1mm.nii` | Same as in the original pipeline. 200×215×180, 1 mm, origin (−91, −127, −73) |
-| Brain mask | `templates/brain_mask_recovered_from_FDG.nii.gz` | Recovered from the support (identical in all participants) of the FDG volumes of the original pipeline; 1 886 539 voxels |
+| Template | `templates/MNI152_PET_1mm.nii` | 200×215×180, 1 mm, origin (−91, −127, −73) |
+| Brain mask | `templates/brain_mask_recovered_from_FDG.nii.gz` | Binary brain mask in template space; 1 886 539 voxels |
 | FDG reference | `templates/ref_pons_FDG.nii.gz` | GAAIN Centiloid `voi_Pons_1mm.nii` (Klunk et al., Alzheimer's & Dementia 2015), resampled by nearest neighbour to the template grid |
 | AV45 reference | `templates/ref_wholecerebellum_AV45.nii.gz` | GAAIN Centiloid `voi_WhlCbl_1mm.nii`, as above |
 | Images | `dicom/<TRACER>/<SUBJECT>/<IMAGE_ID>/` | IDA, type *Original*, DICOM; selected in `cohort/scans_master_v2.csv` |
@@ -27,13 +26,7 @@ QC of the VOI locations on the template: `qc/templates_vois.png`
 | 6 | Mask and smoothing | **First** the brain mask (template space), **then** a 3D isotropic Gaussian filter of **6 mm FWHM** (σ = 2.548 mm). Same order for both tracers |
 | 7 | QC | **Fraction of the head signal inside the brain mask** (valid for both tracers); correlation with the template (informative only for FDG: the template has FDG-like contrast, and for amyloid-negative AV45 it is negative by design); median SUVR; fraction of the brain outside the field of view; PNG montage in `qc/preproc/` |
 
-## Validation against the original pipeline
-Same scan (FDG, 002_S_0295, I239487) processed with both pipelines:
-voxel-wise correlation **r = 0.981**; left–right asymmetry pattern r = 0.986 (correct orientation);
-mean SUVR 1.26 (v2) vs. 1.34 (original), a difference attributable to the GAAIN pons VOI.
-Test on the cluster: ~2 min and ~2 GB of RAM per scan (4 CPUs).
-
-## Choice of template for AV45 (v2.2, response to R1-7a)
+## Choice of template for AV45
 **Decision: FDG and AV45 are registered to the same PET template (`MNI152_PET_1mm`).** A study-specific
 florbetapir template was evaluated as an alternative and rejected because it introduced diagnosis-dependent error.
 
@@ -80,16 +73,7 @@ uptake pattern) and are not used as evidence of registration error.
 - `preproc_log.json`: parameters, template used, frames, motion, manufacturer/model, cortical SUVR,
   amyloid status (AV45), |log det J| and QC metrics
 
-## Differences from the original pipeline (for the response to R1-7)
-| Aspect | Original (inferred from the volumes) | v2 |
-|---|---|---|
-| Mask/smoothing order | FDG: smoothing → mask (abrupt edge). AV45: mask → smoothing | Mask → smoothing for **both** |
-| Mask space | Template (the text said "patient space") | Template (documented) |
-| Reference regions | Not preserved | Standard GAAIN/Centiloid VOIs |
-| AV45 frames | 5 scans used *Early* series | Late series only (50–70 min) |
-| Registration parameters | Not preserved | Documented above, with a fixed seed |
-
-## Proposed text for the Methods
+## Summary (as in the Methods of the article)
 > All PET images were reprocessed with a single, fully scripted pipeline (ANTsPy, version reported in the
 > repository). DICOM images were converted with dcm2niix. For dynamic acquisitions, frames covering the
 > last 30 min (FDG, 30–60 min post-injection) or 20 min (florbetapir, 50–70 min post-injection) were rigidly
@@ -109,7 +93,3 @@ uptake pattern) and are not used as evidence of registration error.
 > template space was then applied, followed by a 6 mm FWHM isotropic Gaussian kernel; the same order of
 > operations was used for both tracers. Registration quality was checked visually and with image-based
 > metrics.
-
-## Open points at the time of writing
-- QC threshold to exclude failed registrations (to be set after reviewing the distribution of `qc_corr_template`).
-- Whether the CNN should keep applying `ScaleIntensity` (R1-8c) or use the SUVR directly.

@@ -1,5 +1,5 @@
 """
-Swapping the tracer indicator at inference (R1-1b).
+Swapping the tracer indicator at inference.
 
 For the models that receive the tracer (late_fusion, feature_fusion, film), each test scan is evaluated twice
 with its model (the one of the split in which it was tested): with the correct indicator and with the opposite one
@@ -63,7 +63,7 @@ for (m, tr), q in r.groupby(["model", "tracer"]):
                   median_diff_prob=round(q.dabs.median(), 4), p95_diff_prob=round(q.dabs.quantile(.95), 4),
                   auroc_correct=round(per.auc_ok.mean(), 3), auroc_swapped=round(per.auc_swap.mean(), 3)))
 g = pd.DataFrame(g)
-md = ["# Swapping the tracer indicator at inference (R1-1b)", "",
+md = ["# Swapping the tracer indicator at inference", "",
       "Each test scan evaluated with its model, with the correct and with the opposite indicator. 25 splits.", "",
       "| Model | Tracer | n (scan×split) | Class changes (threshold 0.5) | Median |Δprob| | p95 |Δprob| | "
       "AUROC correct | AUROC swapped |", "|---|---|---|---|---|---|---|---|"]

@@ -2,12 +2,12 @@
 Formal confidence intervals of the EXPLORATORY analyses (not pre-registered), with the same methods as
 analysis_v2 (participant bootstrap, 2000 replicates, seed 2026; DeLong on the averaged probability):
 
-  1. ScaleIntensity vs SUVR (R1-8c): same model, 25 splits. ΔAUROC = scaleintensity − suvr.
-  2. Leave-one-manufacturer-out (R1-7b, R2-1): per excluded manufacturer, pooled − single-tracer on its scans;
+  1. ScaleIntensity vs SUVR: same model, 25 splits. ΔAUROC = scaleintensity − suvr.
+  2. Leave-one-manufacturer-out: per excluded manufacturer, pooled − single-tracer on its scans;
      the 3 seeds act as "repetitions" (the AUROC is averaged over seeds in each replicate).
-  3. Learning curve (R1-4b): per tracer and fraction, pooled − single-tracer (equivalent steps) on the
+  3. Learning curve: per tracer and fraction, pooled − single-tracer (equivalent steps) on the
      out-of-sample predictions of the 5 folds of repetition 0; Nadeau–Bengio with the 5 folds.
-  4. Period 2011–2016 (R1-3a): primary and secondary comparisons and ablation restricted to those scans.
+  4. Period 2011–2016: primary and secondary comparisons and ablation restricted to those scans.
 Outputs: analysis/suvr/extra/*.csv and SUMMARY_extra.md
 """
 import glob

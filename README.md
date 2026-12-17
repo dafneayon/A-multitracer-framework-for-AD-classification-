@@ -1,14 +1,11 @@
 # A Multi-tracer Deep Learning Framework for Alzheimer's Disease Classification Using ¹⁸F-FDG and Amyloid (¹⁸F-Florbetapir) PET
 
-Code for the revised version of the manuscript by Dafne G. Ayon, Sara E. Early and Nils D. Forkert
-(Journal of Medical Imaging, JMI-260582, under revision).
+Code for the article by Dafne G. Ayon, Sara E. Early and Nils D. Forkert (Journal of Medical Imaging).
 
-**Revision.** The submitted version proposed a network conditioned on a tracer embedding. In the
-revision, the proposed model is a **pooled SFCN** trained on FDG and florbetapir PET **without any
-tracer input**. Tracer-conditioned networks (late fusion, i.e. the submitted model; feature fusion;
-FiLM) are evaluated as ablations, together with single-tracer SFCNs and logistic-regression
-baselines on global and regional SUVR. The code of the submitted version is available under the
-git tag [`v1-submitted`](../../tree/v1-submitted).
+The proposed model is a **pooled SFCN** trained on FDG and florbetapir PET **without any tracer
+input**. Tracer-conditioned networks (late fusion, feature fusion and FiLM) are evaluated as
+ablations, together with single-tracer SFCNs and logistic-regression baselines on global and
+regional SUVR.
 
 ## Contents
 
@@ -75,7 +72,7 @@ columns `subject, dx, tracer, image_id, acq_date, visit, source, note, manufactu
    `feature_fusion`, `film`; identical hyperparameters (Adam, lr 1e-4, weight decay 5e-4,
    batch 6 with 3 FDG + 3 florbetapir scans for joint models, max 200 epochs, early stopping with
    patience 8, seed 1000 + split). Input: SUVR / 2.5 clipped to [0, 1], resampled to 128³
-   (`--intensity scaleintensity` reproduces the per-scan min–max scaling of the submitted version).
+   (`--intensity scaleintensity` uses per-scan min–max scaling instead, as a sensitivity analysis).
    `train_v2_all.slurm` runs the 25 splits of all models; `train_extra.slurm` and
    `train_lc_steps.slurm` run the leave-one-manufacturer-out and learning-curve experiments.
 5. **Statistics** (`training/analysis_v2.py`): pre-registered non-inferiority analysis

@@ -1,13 +1,13 @@
 """
 SCAN-level partitions for the additional experiments (not part of the pre-registration; exploratory).
 
-1) Leave-one-manufacturer-out (R1-7b, R2-1) -> splits_lomo.csv
+1) Leave-one-manufacturer-out -> splits_lomo.csv
    Test = all scans of the excluded manufacturer (GE, Siemens [includes Siemens/CTI] or Philips).
    Training/validation = scans of the other manufacturers, from participants without any scan of the excluded one
    (no participant leakage). Validation = 15% of those participants, stratified by dx. 3 seeds per manufacturer
    -> 9 splits.
 
-2) Learning curve (R1-4b) -> splits_lc.csv
+2) Learning curve -> splits_lc.csv
    On repetition 0 of splits_v2 (5 folds). The TRAINING set of one tracer T is reduced to 10, 25 or 50% of its
    participants (stratified by dx, nested subsets: 10 ⊂ 25 ⊂ 50); the other tracer is kept complete.
    Validation and test sets are unchanged. The single-tracer model of T (fdg or amy) is compared with the pooled
