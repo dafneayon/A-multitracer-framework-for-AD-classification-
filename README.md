@@ -80,7 +80,8 @@ columns `subject, dx, tracer, image_id, acq_date, visit, source, note, manufactu
    Nadeau–Bengio corrected t-test). Exploratory analyses: `analysis_extra.py` (learning curves,
    manufacturers, intensity scaling, combining tracers), `analysis_clinical.py` (label
    discordance, amyloid status), `analysis_short.py` (acquisition period), `analysis_errors.py`
-   (calibration, operating points, error analysis).
+   (calibration, operating points, error analysis), `analysis_hparams.py` (test folds without the participants
+   used for validation in the preliminary hyperparameter searches).
 6. **Baselines** (`baselines/`): `build_atlas.py`, `extract_regional.py`, `baselines.py`,
    `analysis_baselines.py`.
 7. **Explainability** (`explain/`): Integrated Gradients for the pooled and single-tracer models
